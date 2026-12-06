@@ -159,6 +159,7 @@ epic-games        → Epic Games Launcher
 ubisoft-connect   → Ubisoft Connect
 amazon-games      → Amazon Games
 legacy-games      → Legacy Games
+fl-studio         → FL Studio
 ```
 
 ## Common Workflows

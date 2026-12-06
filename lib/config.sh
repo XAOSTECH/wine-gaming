@@ -69,4 +69,6 @@ declare -A APP_REGISTRY=(
     [legacy-games]="Legacy Games|users/steamuser/AppData/Local/Programs/legacy-games-launcher/Legacy Games Launcher.exe|https://cdn.legacygames.com/LegacyGamesLauncher/legacy-games-launcher-setup-1.16.7-x64-full.exe|users/steamuser/AppData/Local/Programs/legacy-games-launcher|users/steamuser/AppData/Local/legacy-games-launcher-updater|users/steamuser/AppData/Roaming/Legacy Games Launcher"
 
     [ps-plus]="PlayStation Plus|Program Files (x86)/PlayStationPlus/pspluslauncher.exe|https://download-psplus.playstation.com/downloads/psplus/pc/latest|Program Files (x86)/PlayStationPlus|users/steamuser/AppData/Roaming/playstation-plus|users/steamuser/AppData/Roaming/playstation-now"
+
+    [fl-studio]="FL Studio|Program Files/Image-Line/FL Studio/FL64.exe|https://support.image-line.com/redirect/flstudio_win_installer;https://install.image-line.com/flstudio/flstudio_win64_26.2.0.5858.exe|Program Files/Image-Line|AppData/Local/Image-Line|AppData/Roaming/Image-Line"
 )

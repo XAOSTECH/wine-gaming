@@ -95,6 +95,7 @@ AVAILABLE LAUNCHERS:
   ubisoft-connect  Ubisoft Connect
   amazon-games     Amazon Games
   legacy-games     Legacy Games
+  fl-studio        FL Studio
 
 EXAMPLES:
   ./setup install-proton

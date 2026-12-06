@@ -16,6 +16,10 @@ parse_app_config() {
 
     if [ -n "${APP_REGISTRY[$app_key]:-}" ]; then
         IFS='|' read -r APP_NAME APP_EXE APP_URL APP_UNINSTALL_PATHS <<< "${APP_REGISTRY[$app_key]}"
+        local -a _url_list
+        IFS=';' read -r -a _url_list <<< "$APP_URL"
+        APP_URLS=("${_url_list[@]}")
+        APP_URL="${APP_URLS[0]}"
         return 0
     fi
 
@@ -24,6 +28,7 @@ parse_app_config() {
         local _ulauncher
         IFS='|' read -r APP_NAME _ulauncher APP_EXE <<< "${USER_APP_REGISTRY[$app_key]}"
         APP_URL=""
+        APP_URLS=()
         APP_UNINSTALL_PATHS=""
         return 0
     fi
@@ -127,6 +132,9 @@ find_local_installer() {
             ;;
         ps-plus)
             result=$(find "$installers_dir" -maxdepth 1 \( -iname "*playstation*.exe" -o -iname "*psplus*.exe" \) 2>/dev/null | head -1)
+            ;;
+        fl-studio)
+            result=$(find "$installers_dir" -maxdepth 1 -iname "*flstudio*.exe" 2>/dev/null | head -1)
             ;;
         *)
             return 1

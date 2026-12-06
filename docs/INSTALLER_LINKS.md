@@ -13,6 +13,7 @@ External resources for game launcher installers. These are never committed to th
 | **Amazon Games** | https://amazon-games-launcher.s3.amazonaws.com/AmazonGamesSetup.exe | Direct download, wget/curl compatible | ✅ Yes |
 | **Legacy Games** | https://legacy.games/download | Requires browser interaction | ❌ Manual only |
 | **PlayStation Plus** | https://download-psplus.playstation.com/downloads/psplus/pc/latest | Requires a subscription | ✅ Yes |
+| **FL Studio** | https://install.image-line.com/flstudio/flstudio_win64_26.2.0.5858.exe | referral for updated version https://support.image-line.com/redirect/flstudio_win_installer | ✅ Yes |
 
 ## How to Use
 
