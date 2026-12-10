@@ -29,7 +29,7 @@ download_installer() {
         local candidate
         candidate=$(basename "$url" | cut -d'?' -f1)
         case "${candidate,,}" in
-            *.exe|*.msi)
+            *.exe | *.msi)
                 filename="$candidate"
                 break
                 ;;

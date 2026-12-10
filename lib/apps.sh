@@ -34,18 +34,19 @@ _build_eos_compat_layer() {
         }
     }
 
-    local _bld; _bld=$(mktemp -d)
+    local _bld
+    _bld=$(mktemp -d)
     local _use_proxy=0
 
     # Prefer the launcher's own bundled EOSSDK (compiled and tested against this launcher version) over our extracted SDK (may have different CNG code paths that crash Wine).
     # The launcher places its DLL in Binaries/Win64; our proxy overwrites it, so we must save it FIRST (before any previous proxy run replaced it — detect by file size: the real SDK is ~20 MB; our proxy is a few KB).
     local _launcher_sdk="$_launcher_bin/EOSSDK-Win64-Shipping.dll"
     local _backend_dll=""
-    if [ -f "$_launcher_sdk" ] && \
-       [ "$(stat -c%s "$_launcher_sdk" 2>/dev/null || echo 0)" -gt 1048576 ]; then
+    if [ -f "$_launcher_sdk" ] \
+        && [ "$(stat -c%s "$_launcher_sdk" 2>/dev/null || echo 0)" -gt 1048576 ]; then
         # Original launcher-bundled DLL still present — save it as proxy backend
-        cp -f "$_launcher_sdk" "$_sys32/EOSSDK-Win64-Shipping-real.dll" 2>/dev/null && \
-            _backend_dll="$_sys32/EOSSDK-Win64-Shipping-real.dll"
+        cp -f "$_launcher_sdk" "$_sys32/EOSSDK-Win64-Shipping-real.dll" 2>/dev/null \
+            && _backend_dll="$_sys32/EOSSDK-Win64-Shipping-real.dll"
     fi
     # Fall back to the extracted EOS SDK if the launcher copy is gone/already a proxy
     if [ -z "$_backend_dll" ] && [ -f "$_real_renamed" ]; then
@@ -69,9 +70,9 @@ _build_eos_compat_layer() {
                 | while IFS= read -r _fn; do
                     printf '    %s = EOSSDK-Win64-Shipping-real.%s\n' "$_fn" "$_fn"
                 done
-        } > "$_bld/proxy.def"
+        } >"$_bld/proxy.def"
 
-        cat > "$_bld/eos_proxy.c" << 'PROXYEOF'
+        cat >"$_bld/eos_proxy.c" <<'PROXYEOF'
 #include <windows.h>
 BOOL WINAPI DllMain(HINSTANCE h,DWORD r,LPVOID p){return TRUE;}
 /* Return EOS_Success so Epic Launcher skips the 'Install Epic Online Services' dialog. */
@@ -80,7 +81,7 @@ __declspec(dllexport) int __cdecl EOS_Platform_GetDesktopCrossplayStatus(void* h
 PROXYEOF
 
         if "$_mgw" -shared -Os -o "$_bld/EOSSDK-Win64-Shipping.dll" \
-               "$_bld/eos_proxy.c" "$_bld/proxy.def" 2>/dev/null; then
+            "$_bld/eos_proxy.c" "$_bld/proxy.def" 2>/dev/null; then
             _use_proxy=1
             print_info "EOS proxy DLL built (real SDK forwarding + dialogue intercept)"
         else
@@ -90,7 +91,7 @@ PROXYEOF
 
     # ── Stub DLL (fallback: fake handles, no real EOS) ──────────────────────
     if [ "$_use_proxy" -eq 0 ]; then
-        cat > "$_bld/eos_stub.c" << 'STUBEOF'
+        cat >"$_bld/eos_stub.c" <<'STUBEOF'
 #include <windows.h>
 #define EOS_Success 0
 static int _h[4];
@@ -130,20 +131,22 @@ STUBEOF
                     [[ "$_fn" == *Interface ]] \
                         && printf '__declspec(dllexport) void* __cdecl %s(void* h){return FAKE;}\n' "$_fn" \
                         || printf '__declspec(dllexport) int __cdecl %s(void* h,...){return 0;}\n' "$_fn"
-                done >> "$_bld/eos_stub.c"
+                done >>"$_bld/eos_stub.c"
         fi
         "$_mgw" -shared -Os -o "$_bld/EOSSDK-Win64-Shipping.dll" \
             "$_bld/eos_stub.c" -Wl,--kill-at 2>/dev/null || {
-            rm -rf "$_bld"; print_warning "EOS stub DLL compilation failed"; return 1
-        }
+                rm -rf "$_bld"
+                print_warning "EOS stub DLL compilation failed"; return 1
+            }
     fi
 
     # ── Stub bootstrapper (shared by both paths) ─────────────────────────────
-    cat > "$_bld/eos_boot.c" << 'BSEOF'
+    cat >"$_bld/eos_boot.c" <<'BSEOF'
 int main(void){return 0;}
 BSEOF
     "$_mgw" -Os -o "$_bld/EOSBootstrapperApp.exe" "$_bld/eos_boot.c" 2>/dev/null || {
-        rm -rf "$_bld"; print_warning "EOS stub bootstrapper compilation failed"; return 1
+        rm -rf "$_bld"
+        print_warning "EOS stub bootstrapper compilation failed"; return 1
     }
 
     # ── Deploy ───────────────────────────────────────────────────────────────
@@ -154,7 +157,8 @@ BSEOF
         # Never overwrite Binaries/Win64 if it still has the original launcher DLL
         # (size > 1MB means it's the original; let DllOverride in system32 handle intercept).
         [ -f "$_backend_dll" ] && cp "$_backend_dll" "$_sys32/EOSSDK-Win64-Shipping-real.dll" || true
-        local _sz; _sz=$(stat -c%s "$_launcher_sdk" 2>/dev/null || echo 0)
+        local _sz
+        _sz=$(stat -c%s "$_launcher_sdk" 2>/dev/null || echo 0)
         if [ "$_sz" -le 1048576 ]; then
             # launcher_bin already has our old proxy (tiny) — replace it
             cp "$_bld/EOSSDK-Win64-Shipping.dll" "$_launcher_bin/"
@@ -170,11 +174,9 @@ BSEOF
     rm -rf "$_bld"
 
     local _or="$WINEPREFIX/pfx/drive_c/windows/temp/wg-eos-compat.reg"
-    printf 'Windows Registry Editor Version 5.00\n\n'\
-'[HKEY_CURRENT_USER\\Software\\Wine\\DllOverrides]\n'\
-'"EOSSDK-Win64-Shipping"="native"\n' > "$_or"
+    printf 'Windows Registry Editor Version 5.00\n\n''[HKEY_CURRENT_USER\\Software\\Wine\\DllOverrides]\n''"EOSSDK-Win64-Shipping"="native"\n' >"$_or"
     STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
-    STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
+        STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
         "$PROTON_DIR/proton" run regedit /s "C:\\windows\\temp\\wg-eos-compat.reg" >/dev/null 2>&1 || true
 
     if [ "$_use_proxy" -eq 1 ]; then
@@ -189,21 +191,9 @@ _set_eos_registry() {
     local _ver="1.19.1.2"
     local _eos_reg="$WINEPREFIX/pfx/drive_c/windows/temp/wg-eos-install.reg"
     mkdir -p "$(dirname "$_eos_reg")"
-    printf 'Windows Registry Editor Version 5.00\n\n'\
-'[HKEY_LOCAL_MACHINE\\SOFTWARE\\Epic Games\\EpicOnlineServices]\n'\
-'"ModSdkMetadataDir"="C:\\\\Program Files (x86)\\\\Epic Games\\\\Epic Online Services"\n'\
-'"Version"="'"$_ver"'"\n\n'\
-'[HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Epic Games\\EpicOnlineServices]\n'\
-'"ModSdkMetadataDir"="C:\\\\Program Files (x86)\\\\Epic Games\\\\Epic Online Services"\n'\
-'"Version"="'"$_ver"'"\n\n'\
-'[HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\EpicOnlineServices]\n'\
-'"Type"=dword:00000010\n'\
-'"Start"=dword:00000003\n'\
-'"ErrorControl"=dword:00000001\n'\
-'"DisplayName"="Epic Online Services"\n'\
-'"ImagePath"="C:\\\\Program Files (x86)\\\\Epic Games\\\\Epic Online Services\\\\EOSBootstrapperApp.exe"\n' > "$_eos_reg"
+    printf 'Windows Registry Editor Version 5.00\n\n''[HKEY_LOCAL_MACHINE\\SOFTWARE\\Epic Games\\EpicOnlineServices]\n''"ModSdkMetadataDir"="C:\\\\Program Files (x86)\\\\Epic Games\\\\Epic Online Services"\n''"Version"="'"$_ver"'"\n\n''[HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Epic Games\\EpicOnlineServices]\n''"ModSdkMetadataDir"="C:\\\\Program Files (x86)\\\\Epic Games\\\\Epic Online Services"\n''"Version"="'"$_ver"'"\n\n''[HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\EpicOnlineServices]\n''"Type"=dword:00000010\n''"Start"=dword:00000003\n''"ErrorControl"=dword:00000001\n''"DisplayName"="Epic Online Services"\n''"ImagePath"="C:\\\\Program Files (x86)\\\\Epic Games\\\\Epic Online Services\\\\EOSBootstrapperApp.exe"\n' >"$_eos_reg"
     STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
-    STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
+        STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
         "$PROTON_DIR/proton" run regedit /s "C:\\windows\\temp\\wg-eos-install.reg" >/dev/null 2>&1 || true
 }
 
@@ -230,9 +220,9 @@ install_eos_runtime() {
     if [ -f "$_eos_installer" ]; then
         print_info "Installing EOS runtime via EpicOnlineServicesInstaller.exe (~304 MB, takes up to 5 min)..."
         timeout 300 \
-        STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
-        STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
-        PROTON_LOG=0 \
+            STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
+            STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
+            PROTON_LOG=0 \
             "$PROTON_DIR/proton" run \
             "C:\\Program Files (x86)\\Epic Games\\Epic Online Services\\EpicOnlineServicesInstaller.exe" \
             /install /silent >/dev/null 2>&1 || true
@@ -273,20 +263,22 @@ install_eos_runtime() {
 
     print_info "Extracting EOS runtime files..."
     mkdir -p "$_eos_dir" "$_eos_dir/x86"
-    unzip -j -o "$_eos_cache" "*/Bin/EOSSDK-Win64-Shipping.dll"     -d "$_eos_dir"     >/dev/null 2>&1 || true
-    unzip -j -o "$_eos_cache" "*/Bin/EOSSDK-Win32-Shipping.dll"     -d "$_eos_dir"     >/dev/null 2>&1 || true
+    unzip -j -o "$_eos_cache" "*/Bin/EOSSDK-Win64-Shipping.dll" -d "$_eos_dir" >/dev/null 2>&1 || true
+    unzip -j -o "$_eos_cache" "*/Bin/EOSSDK-Win32-Shipping.dll" -d "$_eos_dir" >/dev/null 2>&1 || true
     unzip -j -o "$_eos_cache" "*/Bin/x86/EOSSDK-Win32-Shipping.dll" -d "$_eos_dir/x86" >/dev/null 2>&1 || true
-    unzip -j -o "$_eos_cache" "*/Tools/*.exe"                        -d "$_eos_dir"     >/dev/null 2>&1 || true
+    unzip -j -o "$_eos_cache" "*/Tools/*.exe" -d "$_eos_dir" >/dev/null 2>&1 || true
 
-    [ -f "$_eos_dll" ] || { print_warning "EOSSDK-Win64-Shipping.dll not found in archive"; return 1; }
+    [ -f "$_eos_dll" ] || {
+        print_warning "EOSSDK-Win64-Shipping.dll not found in archive"; return 1
+    }
 
     # After extraction the full installer may now be present — run it if so.
     if [ -f "$_eos_installer" ]; then
         print_info "Running EpicOnlineServicesInstaller.exe extracted from SDK..."
         timeout 300 \
-        STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
-        STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
-        PROTON_LOG=0 \
+            STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
+            STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
+            PROTON_LOG=0 \
             "$PROTON_DIR/proton" run \
             "C:\\Program Files (x86)\\Epic Games\\Epic Online Services\\EpicOnlineServicesInstaller.exe" \
             /install /silent >/dev/null 2>&1 || true
@@ -308,27 +300,10 @@ _post_install_registry() {
     case "$app_key" in
         epic-games)
             # DEMAND_START stops EpicGamesUpdater; DLL overrides prevent the overlay host from crashing under Wine.
-            printf 'Windows Registry Editor Version 5.00\n\n'\
-'[HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\EpicGamesUpdater]\n'\
-'"Start"=dword:00000003\n'\
-'"FailureActions"=hex:00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00\n\n'\
-'[HKEY_CURRENT_USER\\Software\\Epic Games\\EOS]\n'\
-'"IsDisableAutoUpdate"=dword:00000001\n\n'\
-'[HKEY_CURRENT_USER\\Software\\Epic Games\\EGL]\n'\
-'"DisableEOSOverlay"=dword:00000001\n\n'\
-'[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\EpicGamesLauncher.exe\\Environment]\n'\
-'"EOS_NO_AUTOUPDATE"="1"\n'\
-'"DISABLE_EOS_OVERLAY"="1"\n\n'\
-'[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\EpicGamesLauncher.exe\\DllOverrides]\n'\
-'"EOSOverlayRenderer-Win64-Shipping"="disabled"\n'\
-'"eosovh-win64-shipping"="disabled"\n\n'\
-'[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\EpicOnlineServicesHost.exe\\Environment]\n'\
-'"EOS_NO_AUTOUPDATE"="1"\n\n'\
-'[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\EpicOnlineServicesHost.exe\\DllOverrides]\n'\
-'"eosovh-win64-shipping"="disabled"\n' \
-                > "$_reg"
+            printf 'Windows Registry Editor Version 5.00\n\n''[HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\EpicGamesUpdater]\n''"Start"=dword:00000003\n''"FailureActions"=hex:00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00\n\n''[HKEY_CURRENT_USER\\Software\\Epic Games\\EOS]\n''"IsDisableAutoUpdate"=dword:00000001\n\n''[HKEY_CURRENT_USER\\Software\\Epic Games\\EGL]\n''"DisableEOSOverlay"=dword:00000001\n\n''[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\EpicGamesLauncher.exe\\Environment]\n''"EOS_NO_AUTOUPDATE"="1"\n''"DISABLE_EOS_OVERLAY"="1"\n\n''[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\EpicGamesLauncher.exe\\DllOverrides]\n''"EOSOverlayRenderer-Win64-Shipping"="disabled"\n''"eosovh-win64-shipping"="disabled"\n\n''[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\EpicOnlineServicesHost.exe\\Environment]\n''"EOS_NO_AUTOUPDATE"="1"\n\n''[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\EpicOnlineServicesHost.exe\\DllOverrides]\n''"eosovh-win64-shipping"="disabled"\n' \
+                >"$_reg"
             STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
-            STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
+                STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
                 "$PROTON_DIR/proton" run regedit /s "C:\\windows\\temp\\wg-post-install.reg" >/dev/null 2>&1 || true
             # Install EOS runtime; pass any force flag through so --reinstall --force re-runs the EOS installer.
             if [ "$_reg_only" != "1" ]; then
@@ -336,23 +311,11 @@ _post_install_registry() {
             fi
             ;;
         ea-desktop)
-            local _v; _v=$(basename "${installer_path}" | grep -oP '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+            local _v
+            _v=$(basename "${installer_path}" | grep -oP '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' | head -1)
             _v="${_v:-13.759.0.0}"
-            printf 'Windows Registry Editor Version 5.00\n\n'\
-'[HKEY_LOCAL_MACHINE\\SOFTWARE\\Electronic Arts\\EA Desktop]\n'\
-'"InstallDir"="C:\\\\Program Files\\\\Electronic Arts\\\\EA Desktop\\\\EA Desktop\\\\"\n'\
-'"Version"="'"$_v"'"\n\n'\
-'[HKEY_LOCAL_MACHINE\\SOFTWARE\\Electronic Arts\\EA Desktop\\Install]\n'\
-'"InstallDir"="C:\\\\Program Files\\\\Electronic Arts\\\\EA Desktop\\\\EA Desktop\\\\"\n\n'\
-'[HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\EABackgroundService]\n'\
-'"Type"=dword:00000010\n'\
-'"Start"=dword:00000003\n'\
-'"ErrorControl"=dword:00000001\n'\
-'"ImagePath"="\\"C:\\\\Program Files\\\\Electronic Arts\\\\EA Desktop\\\\EA Desktop\\\\EABackgroundService.exe\\" -start"\n'\
-'"DisplayName"="EABackgroundService"\n'\
-'"ObjectName"="LocalSystem"\n'\
-'"FailureActions"=hex:00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00\n' \
-                > "$_reg"
+            printf 'Windows Registry Editor Version 5.00\n\n''[HKEY_LOCAL_MACHINE\\SOFTWARE\\Electronic Arts\\EA Desktop]\n''"InstallDir"="C:\\\\Program Files\\\\Electronic Arts\\\\EA Desktop\\\\EA Desktop\\\\"\n''"Version"="'"$_v"'"\n\n''[HKEY_LOCAL_MACHINE\\SOFTWARE\\Electronic Arts\\EA Desktop\\Install]\n''"InstallDir"="C:\\\\Program Files\\\\Electronic Arts\\\\EA Desktop\\\\EA Desktop\\\\"\n\n''[HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\EABackgroundService]\n''"Type"=dword:00000010\n''"Start"=dword:00000003\n''"ErrorControl"=dword:00000001\n''"ImagePath"="\\"C:\\\\Program Files\\\\Electronic Arts\\\\EA Desktop\\\\EA Desktop\\\\EABackgroundService.exe\\" -start"\n''"DisplayName"="EABackgroundService"\n''"ObjectName"="LocalSystem"\n''"FailureActions"=hex:00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00\n' \
+                >"$_reg"
             "$PROTON_DIR/proton" run regedit /s "C:\\windows\\temp\\wg-post-install.reg" >/dev/null 2>&1 || true
             ;;
     esac
@@ -363,7 +326,7 @@ _post_install_registry() {
 install_app() {
     local app_key="$1"
     local custom_installer="$2"
-    local _install_flags="${3:-}"  # forwarded to _post_install_registry (e.g. --force)
+    local _install_flags="${3:-}" # forwarded to _post_install_registry (e.g. --force)
 
     parse_app_config "$app_key" || return 1
     check_proton || return 1
@@ -405,7 +368,8 @@ install_app() {
     print_info "An installer window may open — complete it there; this step waits until it closes."
 
     local -a run_cmd
-    local -a _extra; read -ra _extra <<< "${APP_INSTALL_ARGS[$app_key]:-}"
+    local -a _extra
+    read -ra _extra <<<"${APP_INSTALL_ARGS[$app_key]:-}"
     case "${installer_path,,}" in
         *.msi)
             # Stash Epic user data before MSI to preserve login tokens and LauncherInstalled.dat.
@@ -414,13 +378,16 @@ install_app() {
                 local _epic_stash="$WINE_DIR/.epic-stash-$$"
                 mkdir -p "$_epic_stash"
                 local _pc="$WINEPREFIX/pfx/drive_c"
-                for _d in                     "users/steamuser/AppData/Local/EpicGamesLauncher"                     "users/steamuser/AppData/Local/EpicGamesPlatform"                     "ProgramData/Epic/EpicGamesLauncher"                     "ProgramData/Epic/UnrealEngineLauncher"                     "ProgramData/Epic/EpicOnlineServices"; do
-                    [ -d "$_pc/$_d" ] && { mkdir -p "$_epic_stash/$(dirname "$_d")"; mv "$_pc/$_d" "$_epic_stash/$_d"; }
+                for _d in "users/steamuser/AppData/Local/EpicGamesLauncher" "users/steamuser/AppData/Local/EpicGamesPlatform" "ProgramData/Epic/EpicGamesLauncher" "ProgramData/Epic/UnrealEngineLauncher" "ProgramData/Epic/EpicOnlineServices"; do
+                    [ -d "$_pc/$_d" ] && {
+                        mkdir -p "$_epic_stash/$(dirname "$_d")"
+                        mv "$_pc/$_d" "$_epic_stash/$_d"
+                    }
                 done
                 # /fa (repair) reinstalls all files but preserves registry and user data in place.
                 find_app_exe "$app_key" >/dev/null 2>&1 && _msi_mode="/fa"
             fi
-            run_cmd=(msiexec "$_msi_mode" "$installer_path" /passive REBOOT=ReallySuppress \
+            run_cmd=(msiexec "$_msi_mode" "$installer_path" /passive REBOOT=ReallySuppress
                 /log "C:\\windows\\temp\\${app_key}-msi.log" "${_extra[@]}")
             ;;
         *)
@@ -455,7 +422,8 @@ install_app() {
     else
         print_error "$APP_NAME did not install ($APP_EXE not found)"
         # Show the most recent Wine log; then point at all log files for deeper investigation.
-        local _wlog; _wlog=$(ls -1t "$WINE_DIR"/steam-*.log 2>/dev/null | head -1)
+        local _wlog
+        _wlog=$(ls -1t "$WINE_DIR"/steam-*.log 2>/dev/null | head -1)
         if [ -n "$_wlog" ] && [ -f "$_wlog" ]; then
             print_info "Last 25 lines from $(basename "$_wlog"):"
             tail -25 "$_wlog"
@@ -480,10 +448,10 @@ uninstall_app() {
     local pfx_dir="$WINEPREFIX/pfx"
     local removed_count=0
 
-    IFS='|' read -r -a paths <<< "${APP_REGISTRY[$app_key]}"
+    IFS='|' read -r -a paths <<<"${APP_REGISTRY[$app_key]}"
 
     # Fields 0-2 are name|exe|url — uninstall paths start at index 3
-    for ((i=3; i<${#paths[@]}; i++)); do
+    for ((i = 3; i < ${#paths[@]}; i++)); do
         local uninstall_path="${paths[$i]}"
         local full_path="$pfx_dir/drive_c/$uninstall_path"
 

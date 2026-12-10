@@ -30,7 +30,7 @@ _save_user_apps() {
         for k in $(printf '%s\n' "${!USER_APP_REGISTRY[@]}" | sort); do
             printf 'USER_APP_REGISTRY[%s]=%q\n' "$k" "${USER_APP_REGISTRY[$k]}"
         done
-    } > "$USER_APPS_FILE"
+    } >"$USER_APPS_FILE"
 }
 
 # Resolve a user-app exe to an absolute path (handles abs vs drive_c-relative).
@@ -41,7 +41,7 @@ find_user_app_exe() {
     [ -z "$entry" ] && return 1
 
     local name launcher exe
-    IFS='|' read -r name launcher exe <<< "$entry"
+    IFS='|' read -r name launcher exe <<<"$entry"
 
     if [ "${exe:0:1}" = "/" ]; then
         [ -f "$exe" ] && echo "$exe" && return 0
@@ -54,14 +54,26 @@ find_user_app_exe() {
 
 # Add an entry. Usage: add_user_app KEY EXE-PATH [DISPLAY-NAME] [--launcher KEY]
 add_user_app() {
-    local key="$1"; shift || { print_error "Usage: wig add <key> <exe> [name] [--launcher <key>]"; return 1; }
-    local exe="$1"; shift || { print_error "Missing exe path"; return 1; }
+    local key="$1"
+    shift || {
+        print_error "Usage: wig add <key> <exe> [name] [--launcher <key>]"; return 1
+    }
+    local exe="$1"
+    shift || {
+        print_error "Missing exe path"; return 1
+    }
     local name="" launcher=""
 
     while [ $# -gt 0 ]; do
         case "$1" in
-            --launcher) launcher="$2"; shift 2 ;;
-            *) [ -z "$name" ] && name="$1" || { print_error "Unexpected arg: $1"; return 1; }; shift ;;
+            --launcher)
+                launcher="$2"; shift 2
+                ;;
+            *)
+                [ -z "$name" ] && name="$1" || {
+                    print_error "Unexpected arg: $1"; return 1
+                }; shift
+                ;;
         esac
     done
 
@@ -116,7 +128,7 @@ list_user_apps() {
     declare -A by_group=()
     local k name launcher exe group
     for k in "${!USER_APP_REGISTRY[@]}"; do
-        IFS='|' read -r name launcher exe <<< "${USER_APP_REGISTRY[$k]}"
+        IFS='|' read -r name launcher exe <<<"${USER_APP_REGISTRY[$k]}"
         group="${launcher:-(standalone)}"
         by_group[$group]+="${k}|${name}"$'\n'
     done
@@ -129,7 +141,8 @@ list_user_apps() {
             [ -z "$k" ] && continue
             local exe_path
             exe_path=$(find_user_app_exe "$k" 2>/dev/null)
-            local mark="✓"; [ -z "$exe_path" ] && mark="✗"
+            local mark="✓"
+            [ -z "$exe_path" ] && mark="✗"
             printf "    %s %-24s %s\n" "$mark" "$k" "$name"
         done
     done

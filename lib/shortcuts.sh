@@ -37,7 +37,7 @@ extract_exe_icon() {
     while IFS= read -r -d '' f; do
         local sz
         sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
-        if (( sz > best_size )); then
+        if ((sz > best_size)); then
             best_size=$sz
             best_ico="$f"
         fi
@@ -55,7 +55,7 @@ extract_exe_icon() {
         while IFS= read -r -d '' f; do
             local sz
             sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
-            if (( sz > best_png_size )); then
+            if ((sz > best_png_size)); then
                 best_png_size=$sz
                 best_png="$f"
             fi
@@ -120,7 +120,7 @@ create_shortcut() {
     [ -n "$profile_name" ] && profile_export="WG_PROFILE_OVERRIDE=\"$profile_name\""
 
     # Generate a standalone wrapper script that sources this project's libs.
-    cat > "$launcher" <<'LAUNCHER_EOF'
+    cat >"$launcher" <<'LAUNCHER_EOF'
 #!/bin/bash
 # Auto-generated launcher for Wine Proton app — do not edit manually.
 APP_KEY="%APP_KEY%"
@@ -175,15 +175,15 @@ else
 fi
 LAUNCHER_EOF
 
-    sed -i "s|%APP_KEY%|$app_key|g"              "$launcher"
+    sed -i "s|%APP_KEY%|$app_key|g" "$launcher"
     sed -i "s|%PROFILE_OVERRIDE%|$profile_name|g" "$launcher"
-    sed -i "s|%WINE_DIR%|$WINE_DIR|g"            "$launcher"
-    sed -i "s|%WINEPREFIX%|$WINEPREFIX|g"        "$launcher"
-    sed -i "s|%PROTON_DIR%|$PROTON_DIR|g"        "$launcher"
+    sed -i "s|%WINE_DIR%|$WINE_DIR|g" "$launcher"
+    sed -i "s|%WINEPREFIX%|$WINEPREFIX|g" "$launcher"
+    sed -i "s|%PROTON_DIR%|$PROTON_DIR|g" "$launcher"
     sed -i "s|%SETUP_SCRIPT%|$setup_script_path|g" "$launcher"
     chmod +x "$launcher"
 
-    cat > "$desktop" <<DESKTOP_EOF
+    cat >"$desktop" <<DESKTOP_EOF
 [Desktop Entry]
 Name=$display_name
 Exec=$launcher
@@ -220,7 +220,7 @@ remove_shortcut() {
     local removed=0
 
     [ -f "$launcher" ] && rm -f "$launcher" && ((removed++))
-    [ -f "$desktop"  ] && rm -f "$desktop"  && ((removed++))
+    [ -f "$desktop" ] && rm -f "$desktop" && ((removed++))
 
     if [ "$removed" -gt 0 ]; then
         print_success "Shortcut removed: $APP_NAME"
@@ -284,15 +284,16 @@ create_external_shortcut() {
     local raw_key
     raw_key=$(basename "$exe_dir" | tr '[:upper:]' '[:lower:]' | tr -s ' ' '-' | tr -cd 'a-z0-9-')
     case "${raw_key}" in
-        bin|x64|x86|win64|win32|game|games|"")
-            raw_key=$(basename "$exe_bin" ".$ext" | tr '[:upper:]' '[:lower:]' | tr -s ' ' '-' | tr -cd 'a-z0-9-') ;;
+        bin | x64 | x86 | win64 | win32 | game | games | "")
+            raw_key=$(basename "$exe_bin" ".$ext" | tr '[:upper:]' '[:lower:]' | tr -s ' ' '-' | tr -cd 'a-z0-9-')
+            ;;
     esac
     local app_key="ext-${raw_key:-unknown}"
 
     if [ -z "$display_name" ]; then
         display_name=$(basename "$exe_dir")
         case "${display_name,,}" in
-            bin|x64|x86|win64|win32|game|games) display_name=$(basename "$exe_bin" ".$ext") ;;
+            bin | x64 | x86 | win64 | win32 | game | games) display_name=$(basename "$exe_bin" ".$ext") ;;
         esac
     fi
 
@@ -308,17 +309,24 @@ create_external_shortcut() {
     if [ -z "$src_ico" ]; then
         while IFS= read -r -d '' _f; do
             _sz=$(stat -c%s "$_f" 2>/dev/null || echo 0)
-            (( _sz > _best_sz )) && { _best_sz=$_sz; src_ico="$_f"; }
+            ((_sz > _best_sz)) && {
+                _best_sz=$_sz
+                src_ico="$_f"
+            }
         done < <(find "$exe_dir" -maxdepth 1 -name "*.ico" -print0 2>/dev/null)
     fi
 
     if [ -n "$src_ico" ]; then
-        local work_dir; work_dir=$(mktemp -d)
+        local work_dir
+        work_dir=$(mktemp -d)
         if command -v icotool &>/dev/null && icotool -x -o "$work_dir" "$src_ico" 2>/dev/null; then
             local best_png="" best_png_sz=0
             while IFS= read -r -d '' _f; do
                 _sz=$(stat -c%s "$_f" 2>/dev/null || echo 0)
-                (( _sz > best_png_sz )) && { best_png_sz=$_sz; best_png="$_f"; }
+                ((_sz > best_png_sz)) && {
+                    best_png_sz=$_sz
+                    best_png="$_f"
+                }
             done < <(find "$work_dir" -name "*.png" -print0 2>/dev/null)
             if [ -n "$best_png" ]; then
                 cp "$best_png" "${icon_dir}/${app_key}.png"
@@ -344,7 +352,8 @@ create_external_shortcut() {
     local gog_info
     gog_info=$(find "$exe_dir" -maxdepth 1 -name "goggame-*.info" 2>/dev/null | head -1)
     if [ -n "$gog_info" ]; then
-        local gog_id; gog_id=$(basename "$gog_info" | sed 's/goggame-//;s/\.info//')
+        local gog_id
+        gog_id=$(basename "$gog_info" | sed 's/goggame-//;s/\.info//')
         if command -v python3 &>/dev/null && [ -z "${2:-}" ]; then
             local json_name
             json_name=$(python3 -c "
@@ -371,7 +380,7 @@ except: pass
     local desktop="$APPS_DIR/${app_key}.desktop"
 
     # Self-contained wrapper — paths baked in at generation time; no parse_app_config needed.
-    cat > "$launcher" <<LAUNCHER_EOF
+    cat >"$launcher" <<LAUNCHER_EOF
 #!/bin/bash
 _dd="${WINEPREFIX}/pfx/dosdevices"
 export STEAM_COMPAT_DATA_PATH="${WINEPREFIX}"
@@ -387,7 +396,7 @@ cd "${launch_dir}" || exit 1
 LAUNCHER_EOF
     chmod +x "$launcher"
 
-    cat > "$desktop" <<DESKTOP_EOF
+    cat >"$desktop" <<DESKTOP_EOF
 [Desktop Entry]
 Name=${display_name}
 Exec=${launcher}
@@ -442,7 +451,8 @@ scan_shortcuts() {
 
     # Pass 1: GOG game directories identified by goggame-*.info
     while IFS= read -r -d '' info_file; do
-        local game_dir; game_dir=$(dirname "$info_file")
+        local game_dir
+        game_dir=$(dirname "$info_file")
         [[ -n "${_seen[$game_dir]:-}" ]] && continue
         _seen[$game_dir]=1
 
@@ -466,7 +476,10 @@ except: pass
             local _bf="" _bsz=0 _f _sz
             while IFS= read -r -d '' _f; do
                 _sz=$(stat -c%s "$_f" 2>/dev/null || echo 0)
-                (( _sz > _bsz )) && { _bsz=$_sz; _bf="$_f"; }
+                ((_sz > _bsz)) && {
+                    _bsz=$_sz
+                    _bf="$_f"
+                }
             done < <(find "$game_dir" -maxdepth 1 -name "*.exe" -print0 2>/dev/null)
             [ -n "$_bf" ] && primary_exe=$(basename "$_bf")
         fi
@@ -479,17 +492,19 @@ except: pass
 
     # Pass 2: Windows .lnk shortcuts not already covered by goggame detection
     while IFS= read -r -d '' lnk; do
-        local lnk_dir; lnk_dir=$(dirname "$lnk")
+        local lnk_dir
+        lnk_dir=$(dirname "$lnk")
         [[ -n "${_seen[$lnk_dir]:-}" ]] && continue
-        local lnk_name; lnk_name=$(basename "$lnk" .lnk)
+        local lnk_name
+        lnk_name=$(basename "$lnk" .lnk)
         case "${lnk_name,,}" in
-            "gog galaxy"|"gog launcher"|"gog galaxy updater") continue ;;
+            "gog galaxy" | "gog launcher" | "gog galaxy updater") continue ;;
         esac
         print_info "LNK: $lnk_name"
         create_external_shortcut "$lnk" "$lnk_name" && ((created++)) || ((skipped++))
     done < <(find "${roots[@]}" -name "*.lnk" -print0 2>/dev/null)
 
-    if (( created + skipped == 0 )); then
+    if ((created + skipped == 0)); then
         print_warning "No games found. Try specifying the games directory: wig scan-shortcuts /path/to/games/"
     else
         print_success "Scan complete — created: $created  skipped/failed: $skipped"
