@@ -15,9 +15,9 @@ parse_app_config() {
     fi
 
     if [ -n "${APP_REGISTRY[$app_key]:-}" ]; then
-        IFS='|' read -r APP_NAME APP_EXE APP_URL APP_UNINSTALL_PATHS <<< "${APP_REGISTRY[$app_key]}"
+        IFS='|' read -r APP_NAME APP_EXE APP_URL APP_UNINSTALL_PATHS <<<"${APP_REGISTRY[$app_key]}"
         local -a _url_list
-        IFS=';' read -r -a _url_list <<< "$APP_URL"
+        IFS=';' read -r -a _url_list <<<"$APP_URL"
         APP_URLS=("${_url_list[@]}")
         APP_URL="${APP_URLS[0]}"
         return 0
@@ -26,7 +26,7 @@ parse_app_config() {
     # Fallback: user-registered app (Name|LauncherKey|ExePath).
     if [ -n "${USER_APP_REGISTRY[$app_key]:-}" ]; then
         local _ulauncher
-        IFS='|' read -r APP_NAME _ulauncher APP_EXE <<< "${USER_APP_REGISTRY[$app_key]}"
+        IFS='|' read -r APP_NAME _ulauncher APP_EXE <<<"${USER_APP_REGISTRY[$app_key]}"
         APP_URL=""
         APP_URLS=()
         APP_UNINSTALL_PATHS=""
