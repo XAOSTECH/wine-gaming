@@ -104,17 +104,19 @@ load_profile() {
         local line key val
         while IFS= read -r line || [ -n "$line" ]; do
             line="${line%%#*}"                      # strip trailing comment
-            line="${line#"${line%%[![:space:]]*}"}"  # ltrim
-            line="${line%"${line##*[![:space:]]}"}"  # rtrim
+            line="${line#"${line%%[![:space:]]*}"}" # ltrim
+            line="${line%"${line##*[![:space:]]}"}" # rtrim
             [ -z "$line" ] && continue
             [[ "$line" != *=* ]] && continue
             key="${line%%=*}"
             val="${line#*=}"
             # strip optional surrounding quotes
-            val="${val%\"}"; val="${val#\"}"
-            val="${val%\'}"; val="${val#\'}"
+            val="${val%\"}"
+            val="${val#\"}"
+            val="${val%\'}"
+            val="${val#\'}"
             export "$key=$val"
-        done < "$f"
+        done <"$f"
     done
 
     # Translate wrapper-style knobs into a command prefix.
@@ -165,7 +167,7 @@ show_profile() {
                 [[ -n "${PROFILE_KNOBS[$key]:-}" ]] && continue
                 local v="${!key:-}"
                 [ -n "$v" ] && printf "  %-30s = %s   (custom)\n" "$key" "$v"
-            done < "$f"
+            done <"$f"
         done
     )
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -191,7 +193,7 @@ set_profile_value() {
         if grep -qE "^[[:space:]]*${key}=" "$file" 2>/dev/null; then
             sed -i "s|^[[:space:]]*${key}=.*|${key}=${val}|" "$file"
         else
-            echo "${key}=${val}" >> "$file"
+            echo "${key}=${val}" >>"$file"
         fi
         print_success "${app_key:-default}: ${key}=${val}"
     done
@@ -203,7 +205,9 @@ unset_profile_value() {
     local app_key="$1"; shift
     local file
     file=$(_profile_path "$app_key")
-    [ -f "$file" ] || { print_warning "Profile not found: $file"; return 0; }
+    [ -f "$file" ] || {
+        print_warning "Profile not found: $file"; return 0
+    }
 
     local key
     for key in "$@"; do
@@ -303,18 +307,23 @@ profile_menu() {
         read -r -p "Choose [1-${#keys[@]} / s / e / r / q]: " choice
 
         case "$choice" in
-            q|Q|"") return 0 ;;
-            s|S)    show_profile "$app_key"; read -r -p "Press Enter…" _ ;;
-            e|E)    edit_profile "$app_key" ;;
-            r|R)
+            q | Q | "") return 0 ;;
+            s | S)
+                show_profile "$app_key"
+                read -r -p "Press Enter…" _
+                ;;
+            e | E) edit_profile "$app_key" ;;
+            r | R)
                 read -r -p "Delete $file? [y/N]: " confirm
                 [[ "$confirm" =~ ^[yY] ]] && reset_profile "$app_key" && touch "$file"
                 ;;
-            ''|*[!0-9]*)
-                print_warning "Invalid choice"; sleep 1 ;;
+            '' | *[!0-9]*)
+                print_warning "Invalid choice"
+                sleep 1
+                ;;
             *)
-                if (( choice >= 1 && choice <= ${#keys[@]} )); then
-                    local sel="${keys[$((choice-1))]}"
+                if ((choice >= 1 && choice <= ${#keys[@]})); then
+                    local sel="${keys[$((choice - 1))]}"
                     local cur_val
                     cur_val=$(grep -E "^[[:space:]]*${sel}=" "$file" 2>/dev/null | tail -1 | cut -d= -f2-)
                     echo ""
@@ -328,7 +337,8 @@ profile_menu() {
                     fi
                     sleep 1
                 else
-                    print_warning "Out of range"; sleep 1
+                    print_warning "Out of range"
+                    sleep 1
                 fi
                 ;;
         esac
@@ -338,12 +348,14 @@ profile_menu() {
 # Top-level dispatch for the `profile` subcommand.
 # Usage: profile_dispatch <subcmd> [args…]
 profile_dispatch() {
-    local sub="${1:-show}"; shift || true
+    local sub="${1:-show}"
+    shift || true
     case "$sub" in
-        show)    show_profile "${1:-}" ;;
-        list)    list_profiles ;;
+        show) show_profile "${1:-}" ;;
+        list) list_profiles ;;
         set)
-            local app="$1"; shift || true
+            local app="$1"
+            shift || true
             if [ -z "$app" ] || [[ "$app" == *=* ]]; then
                 # No app key given — first arg was a KEY=VAL → target default
                 [ -n "$app" ] && set -- "$app" "$@"
@@ -353,7 +365,8 @@ profile_dispatch() {
             fi
             ;;
         unset)
-            local app="$1"; shift || true
+            local app="$1"
+            shift || true
             if [ -z "$app" ] || [[ "$app" != *[!A-Z_0-9]* && -z "${APP_REGISTRY[$app]:-}" && "$app" != "default" ]]; then
                 # Heuristic: looks like a bare KEY → target default
                 [ -n "$app" ] && set -- "$app" "$@"
@@ -362,10 +375,10 @@ profile_dispatch() {
                 unset_profile_value "$app" "$@"
             fi
             ;;
-        edit)    edit_profile "${1:-default}" ;;
-        reset)   reset_profile "${1:-default}" ;;
-        menu)    profile_menu "${1:-default}" ;;
-        help|-h|--help|"")
+        edit) edit_profile "${1:-default}" ;;
+        reset) reset_profile "${1:-default}" ;;
+        menu) profile_menu "${1:-default}" ;;
+        help | -h | --help | "")
             cat <<'PROFILE_HELP'
 wig profile — per-app launch profiles
 
@@ -386,6 +399,8 @@ EXAMPLES
 Files: ~/.wine-gaming/profiles/<app-key>.conf  (default.conf is global)
 PROFILE_HELP
             ;;
-        *) print_error "Unknown profile subcommand: $sub"; return 1 ;;
+        *)
+            print_error "Unknown profile subcommand: $sub"; return 1
+            ;;
     esac
 }

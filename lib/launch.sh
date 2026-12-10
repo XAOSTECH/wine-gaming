@@ -11,9 +11,15 @@ _parse_profile_flag() {
     WG_PARSED_ARGS=()
     while [ $# -gt 0 ]; do
         case "$1" in
-            --profile)        WG_PARSED_PROFILE="$2"; shift 2 ;;
-            --profile=*)      WG_PARSED_PROFILE="${1#--profile=}"; shift ;;
-            *)                WG_PARSED_ARGS+=("$1"); shift ;;
+            --profile)
+                WG_PARSED_PROFILE="$2"; shift 2
+                ;;
+            --profile=*)
+                WG_PARSED_PROFILE="${1#--profile=}"; shift
+                ;;
+            *)
+                WG_PARSED_ARGS+=("$1"); shift
+                ;;
         esac
     done
 }
@@ -24,7 +30,7 @@ launch_app() {
     # Strip --verbose/-v before the profile parser sees it
     local _verbose=0 _pre=()
     for _a in "$@"; do
-        case "$_a" in --verbose|-v) _verbose=1 ;; *) _pre+=("$_a") ;; esac
+        case "$_a" in --verbose | -v) _verbose=1 ;; *) _pre+=("$_a") ;; esac
     done
     set -- "${_pre[@]}"
 
@@ -102,7 +108,8 @@ launch_app() {
                 ea-desktop) _app_log_dir="$WINEPREFIX/pfx/drive_c/users/steamuser/AppData/Local/Electronic Arts/EA Desktop/Logs" ;;
             esac
             if [ -n "${_app_log_dir:-}" ]; then
-                local _latest; _latest=$(ls -t "$_app_log_dir/"*.log 2>/dev/null | head -1)
+                local _latest
+                _latest=$(ls -t "$_app_log_dir/"*.log 2>/dev/null | head -1)
                 if [ -n "$_latest" ]; then
                     print_info "--- $(basename "$_latest") (last 40 lines) ---"
                     tail -40 "$_latest"
@@ -112,7 +119,10 @@ launch_app() {
         fi
         eval "${WG_LAUNCH_PREFIX}${_env_str}\"\$PROTON_DIR/proton\" run \"\$exe_bin\" ${_args}" >"$WINE_DIR/${app_key}.log" 2>&1 &
         # Proton wineboot recreates Z:→/ on prefix version upgrades; re-sandbox after it completes.
-        ( sleep 2; _sandbox_z_drive ) &
+        (
+            sleep 2
+            _sandbox_z_drive
+        ) &
     else
         print_warning "Proton not available, using Wine fallback"
         export WINEDEBUG="${WINEDEBUG:--all}"
@@ -155,7 +165,7 @@ launch_external_exe() {
     fi
 
     case "${exe_path,,}" in
-        *.exe|*.msi) ;;
+        *.exe | *.msi) ;;
         *) print_warning "File does not end in .exe/.msi, attempting launch anyway" ;;
     esac
 

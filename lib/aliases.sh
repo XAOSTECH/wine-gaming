@@ -22,12 +22,12 @@ install_aliases() {
     mkdir -p "$(dirname "$ALIAS_FILE")" "${HOME}/.local/bin"
 
     # Persist the setup script location — wig reads this to find setup even after folder moves.
-    echo "$setup_path" > "$WIG_LOCATION"
+    echo "$setup_path" >"$WIG_LOCATION"
 
     # Create ~/.local/bin/wig — the single global entry point for wine-gaming.
     # Uses the location file as indirection so it stays valid if the folder is moved
     # (just re-run ./setup install-aliases from the new location to refresh).
-    cat > "$WIG_BIN" << 'WIG_EOF'
+    cat >"$WIG_BIN" <<'WIG_EOF'
 #!/bin/bash
 # wig — wine-gaming global wrapper (auto-generated — do not edit manually)
 # If the wine-gaming folder is moved, re-run: ./setup install-aliases
@@ -47,7 +47,7 @@ WIG_EOF
     chmod +x "$WIG_BIN"
 
     # Write alias definitions — thin wrappers around wig for shell tab-completion convenience.
-    cat > "$ALIAS_FILE" << ALIAS_EOF
+    cat >"$ALIAS_FILE" <<ALIAS_EOF
 # wine-gaming shell aliases — auto-generated on $(date '+%Y-%m-%d %H:%M')
 # Managed by: $setup_path  (via wig: $WIG_BIN)
 # Do not edit manually — re-run: ./setup install-aliases
@@ -78,7 +78,8 @@ ALIAS_EOF
         return 0
     fi
 
-    local _current_shell; _current_shell=$(basename "${SHELL:-bash}")
+    local _current_shell
+    _current_shell=$(basename "${SHELL:-bash}")
     local _source_line="[ -f \"$ALIAS_FILE\" ] && source \"$ALIAS_FILE\"  # wine-gaming aliases"
 
     # bash and zsh share identical alias syntax
@@ -87,7 +88,7 @@ ALIAS_EOF
         if grep -qF "wine-gaming aliases" "$_rc" 2>/dev/null; then
             print_info "$(basename "$_rc") already sources wine-gaming aliases"
         else
-            printf '\n%s\n' "$_source_line" >> "$_rc"
+            printf '\n%s\n' "$_source_line" >>"$_rc"
             print_success "Added wine-gaming aliases to $(basename "$_rc")"
         fi
     done
@@ -96,7 +97,7 @@ ALIAS_EOF
     if command -v fish &>/dev/null || [ "$_current_shell" = "fish" ]; then
         local _fish_conf="${HOME}/.config/fish/conf.d/wine-gaming.fish"
         mkdir -p "$(dirname "$_fish_conf")"
-        cat > "$_fish_conf" << 'FISH_EOF'
+        cat >"$_fish_conf" <<'FISH_EOF'
 # wine-gaming fish aliases — auto-generated
 if command -sq wig
     alias wig-launch 'wig launch'
@@ -131,9 +132,15 @@ FISH_EOF
     grep "^alias" "$ALIAS_FILE" | sed 's/alias /  /'
     echo ""
     case "$_current_shell" in
-        zsh)  print_warning "To activate in this terminal, run:"; echo "    source ~/.zshrc" ;;
+        zsh)
+            print_warning "To activate in this terminal, run:"
+            echo "    source ~/.zshrc"
+            ;;
         fish) print_info "Fish aliases load automatically in new terminals (conf.d)." ;;
-        *)    print_warning "To activate in this terminal, run:"; echo "    source ~/.bashrc" ;;
+        *)
+            print_warning "To activate in this terminal, run:"
+            echo "    source ~/.bashrc"
+            ;;
     esac
     print_info "Or open a new terminal — aliases will be available automatically from then on."
     print_info "Folder moved later? Just re-run: ./setup install-aliases"

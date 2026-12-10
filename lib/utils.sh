@@ -4,8 +4,8 @@
 
 # All log helpers write to stderr so command substitution
 # `var=$(some_func)` only captures genuine return values (e.g. paths).
-print_info()    { echo -e "\033[1;36m[INFO]\033[0m $1" >&2; }
-print_error()   { echo -e "\033[1;31m[ERROR]\033[0m $1" >&2; }
+print_info() { echo -e "\033[1;36m[INFO]\033[0m $1" >&2; }
+print_error() { echo -e "\033[1;31m[ERROR]\033[0m $1" >&2; }
 print_success() { echo -e "\033[1;32m[SUCCESS]\033[0m $1" >&2; }
 print_warning() { echo -e "\033[1;33m[WARN]\033[0m $1" >&2; }
 
@@ -31,7 +31,8 @@ run_without_oas() {
     if command -v systemctl &>/dev/null && systemctl is-active --quiet clamav-clamonacc 2>/dev/null; then
         print_warning "Pausing clamav-clamonacc for this step (avoids DLL false-positive quarantine)..."
         sudo systemctl stop clamav-clamonacc
-        "$@"; local rc=$?
+        "$@"
+        local rc=$?
         sudo systemctl start clamav-clamonacc && print_info "clamav-clamonacc resumed."
         return $rc
     fi

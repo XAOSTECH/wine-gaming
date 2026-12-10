@@ -14,7 +14,7 @@ _install_winetricks_verbs() {
         msctf
         gamemode
     )
-    local heavy_verbs=( dotnet48 dotnet472 physx )
+    local heavy_verbs=(dotnet48 dotnet472 physx)
 
     # Winetricks must target Proton's pfx/ prefix — not the bare STEAM_COMPAT_DATA_PATH.
     local _wt_prefix="$WINEPREFIX/pfx"
@@ -31,7 +31,9 @@ _install_winetricks_verbs() {
 
     local _wine_bin="wine"
     for _c in "$PROTON_DIR/files/bin/wine64" "$PROTON_DIR/files/bin/wine"; do
-        [ -x "$_c" ] && { _wine_bin="$_c"; break; }
+        [ -x "$_c" ] && {
+            _wine_bin="$_c"; break
+        }
     done
 
     # Subshell isolates Proton wine env from the rest of the script.
@@ -40,8 +42,8 @@ _install_winetricks_verbs() {
         export WINESERVER="$(dirname "$_wine_bin")/wineserver"
         export PATH="$(dirname "$_wine_bin"):$PATH"
         export WINEPREFIX="$_wt_prefix"
-        [ -d "$PROTON_DIR/files/lib64" ] && \
-            export LD_LIBRARY_PATH="$PROTON_DIR/files/lib:$PROTON_DIR/files/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        [ -d "$PROTON_DIR/files/lib64" ] \
+            && export LD_LIBRARY_PATH="$PROTON_DIR/files/lib:$PROTON_DIR/files/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
         print_info "Installing fast winetricks verbs (${#fast_verbs[@]} packages)..."
         # Pre-fetch installed verbs once; avoids reinstalling on quick/init runs.
@@ -60,8 +62,10 @@ _install_winetricks_verbs() {
                 WINETRICKS_LATEST_VERSION_CHECK=disabled \
                     timeout 90 winetricks -q --force "$v" >/dev/null 2>&1
                 _vrc=$?
-                [ "$_vrc" -eq 0 ] && { _ok=1; break; }
-                [ "$_vrc" -eq 124 ] && break  # timed out — skip retry
+                [ "$_vrc" -eq 0 ] && {
+                    _ok=1; break
+                }
+                [ "$_vrc" -eq 124 ] && break # timed out — skip retry
                 [ "$_try" -eq 1 ] && sleep 4
             done
             [ "$_ok" -eq 1 ] && echo "ok" || echo "FAILED (continuing)"
@@ -83,14 +87,14 @@ _install_winetricks_verbs() {
         if [ ${#_need_heavy[@]} -eq 0 ]; then
             print_info "Heavy verbs (${heavy_verbs[*]}) already installed or attempted."
         else
-        print_warning "Installing heavy verbs (${_need_heavy[*]}) — each may take several minutes"
-        print_info "Output is streamed below; press Ctrl-C to skip a verb."
-        for v in "${_need_heavy[@]}"; do
-            echo ""
-            print_info "winetricks → $v"
-            WINETRICKS_LATEST_VERSION_CHECK=disabled \
-                winetricks -q --force "$v" 2>&1 \
-                | awk '
+            print_warning "Installing heavy verbs (${_need_heavy[*]}) — each may take several minutes"
+            print_info "Output is streamed below; press Ctrl-C to skip a verb."
+            for v in "${_need_heavy[@]}"; do
+                echo ""
+                print_info "winetricks → $v"
+                WINETRICKS_LATEST_VERSION_CHECK=disabled \
+                    winetricks -q --force "$v" 2>&1 \
+                    | awk '
                     /^[0-9a-f]+:fixme:/ { fixme++; next }
                     /^[0-9a-f]+:err:ole:|^[0-9a-f]+:err:tabtip:|^[0-9a-f]+:err:imagehlp:|^[0-9a-f]+:err:rpc:|^[0-9a-f]+:err:kerberos:|^[0-9a-f]+:err:ntlm:/ { errc++; next }
                     /^Preparing: / { prep++; next }
@@ -103,11 +107,11 @@ _install_winetricks_verbs() {
                         if (errc+0  > 0) printf "[note] %d Wine err stubs (harmless)\n",   errc
                         if (prep+0  > 0) printf "[note] %d files extracted\n",              prep
                     }' \
-                || true
-            # Stamp after attempt (success or failure) to prevent re-running on the next wig quick.
-            # dotnet verbs fail with FDICopy/cabinet errors on Wine and will never succeed; retrying wastes minutes.
-            touch "$WINEPREFIX/.wg-heavy-$v" 2>/dev/null || true
-        done
+                    || true
+                # Stamp after attempt (success or failure) to prevent re-running on the next wig quick.
+                # dotnet verbs fail with FDICopy/cabinet errors on Wine and will never succeed; retrying wastes minutes.
+                touch "$WINEPREFIX/.wg-heavy-$v" 2>/dev/null || true
+            done
         fi
         # dotnet verbs temporarily set winxp/win7 — restore win10 before exit.
         WINETRICKS_LATEST_VERSION_CHECK=disabled winetricks -q win10 >/dev/null 2>&1 || true
@@ -126,9 +130,11 @@ _ensure_cacerts() {
 
     local _bundle="" _b
     for _b in /etc/ssl/certs/ca-certificates.crt \
-               /etc/pki/tls/certs/ca-bundle.crt \
-               /etc/ssl/ca-bundle.pem; do
-        [ -f "$_b" ] && { _bundle="$_b"; break; }
+        /etc/pki/tls/certs/ca-bundle.crt \
+        /etc/ssl/ca-bundle.pem; do
+        [ -f "$_b" ] && {
+            _bundle="$_b"; break
+        }
     done
 
     if [ -n "$_bundle" ] && [ -x "$PROTON_DIR/proton" ]; then
@@ -136,13 +142,15 @@ _ensure_cacerts() {
         mkdir -p "$(dirname "$_tmp")"
         if cp -f "$_bundle" "$_tmp" 2>/dev/null; then
             STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
-            STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
-            PROTON_LOG=0 \
+                STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
+                PROTON_LOG=0 \
                 "$PROTON_DIR/proton" run certutil \
                 -addstore Root 'C:\windows\temp\wg-ca-bundle.crt' >/dev/null 2>&1
             local _rc=$?
             rm -f "$_tmp" 2>/dev/null
-            [ "$_rc" -eq 0 ] && { touch "$_stamp"; return 0; }
+            [ "$_rc" -eq 0 ] && {
+                touch "$_stamp"; return 0
+            }
         fi
     fi
 
@@ -153,17 +161,19 @@ _ensure_cacerts() {
     }
     local _wine_bin="wine" _wt_prefix="$WINEPREFIX/pfx" _c
     for _c in "$PROTON_DIR/files/bin/wine64" "$PROTON_DIR/files/bin/wine"; do
-        [ -x "$_c" ] && { _wine_bin="$_c"; break; }
+        [ -x "$_c" ] && {
+            _wine_bin="$_c"; break
+        }
     done
     (
         export WINE="$_wine_bin"
         export WINESERVER="$(dirname "$_wine_bin")/wineserver"
         export WINEPREFIX="$_wt_prefix"
-        [ -d "$PROTON_DIR/files/lib64" ] && \
-            export LD_LIBRARY_PATH="$PROTON_DIR/files/lib:$PROTON_DIR/files/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        [ -d "$PROTON_DIR/files/lib64" ] \
+            && export LD_LIBRARY_PATH="$PROTON_DIR/files/lib:$PROTON_DIR/files/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
         WINETRICKS_LATEST_VERSION_CHECK=disabled winetricks -q --force cacerts >/dev/null 2>&1
     ) && touch "$_stamp" \
-      || print_warning "cacerts failed — HTTPS downloads may fail; run: wig init"
+        || print_warning "cacerts failed — HTTPS downloads may fail; run: wig init"
 }
 # Print the managed prefix paths and env-var exports for manual use.
 prefix_info() {
@@ -206,7 +216,7 @@ backup() {
     if [ -d "$WINEPREFIX/drive_c/windows/system32" ]; then
         find "$WINEPREFIX/drive_c/windows/system32" \
             \( -name "d3d*.dll" -o -name "vcruntime*.dll" \
-               -o -name "msvcp*.dll" -o -name "ucrtbase*.dll" \) 2>/dev/null \
+            -o -name "msvcp*.dll" -o -name "ucrtbase*.dll" \) 2>/dev/null \
             | xargs -I {} cp {} "$BACKUP_DIR/" 2>/dev/null || true
     fi
 
@@ -228,8 +238,8 @@ restore() {
         return 1
     fi
 
-    [ -d "$WINEPREFIX/drive_c/windows/system32" ] && \
-        cp -r "$BACKUP_DIR"/*.dll "$WINEPREFIX/drive_c/windows/system32/" 2>/dev/null || true
+    [ -d "$WINEPREFIX/drive_c/windows/system32" ] \
+        && cp -r "$BACKUP_DIR"/*.dll "$WINEPREFIX/drive_c/windows/system32/" 2>/dev/null || true
 
     print_success "Restored from backup"
     return 0
@@ -272,10 +282,12 @@ backup_launcher_data() {
 
     mkdir -p "$BACKUP_DIR"
     local archive="$BACKUP_DIR/launcher-data-$(date +%Y%m%d-%H%M%S).tar.gz"
-    local _est; _est=$(cd "$prefix_c" && du -sch "${present[@]}" 2>/dev/null | tail -1 | awk '{print $1}')
+    local _est
+    _est=$(cd "$prefix_c" && du -sch "${present[@]}" 2>/dev/null | tail -1 | awk '{print $1}')
     print_info "Backing up ${#present[@]} launcher data directories (~${_est:-?}) — this may take a while for large libraries..."
     (cd "$prefix_c" && tar -czf "$archive" "${present[@]}" 2>/dev/null)
-    local size; size=$(du -sh "$archive" 2>/dev/null | cut -f1)
+    local size
+    size=$(du -sh "$archive" 2>/dev/null | cut -f1)
     print_success "Launcher data backed up: $archive ($size)"
     printf '    %s\n' "${present[@]}"
 }
@@ -290,7 +302,8 @@ list_launcher_backups() {
     fi
     echo "│ Launcher data backups (newest first):"
     for b in "${backups[@]}"; do
-        local sz; sz=$(du -sh "$b" 2>/dev/null | cut -f1)
+        local sz
+        sz=$(du -sh "$b" 2>/dev/null | cut -f1)
         printf '  %-55s %s\n' "$(basename "$b")" "($sz)"
     done
     echo "│ Restore: wig restore-data [backup-name-fragment]"
@@ -300,7 +313,9 @@ list_launcher_backups() {
 # Usage: restore_launcher_data [--auto] [name-fragment]  (default: most recent)
 restore_launcher_data() {
     local _auto=0
-    [ "${1:-}" = "--auto" ] && { _auto=1; shift; }
+    [ "${1:-}" = "--auto" ] && {
+        _auto=1; shift
+    }
     local target_arg="${1:-}"
     local prefix_c="$WINEPREFIX/pfx/drive_c"
     local -a backups
@@ -317,7 +332,9 @@ restore_launcher_data() {
         print_info "Using most recent backup: $(basename "$target")"
     else
         for b in "${backups[@]}"; do
-            [[ "$b" == *"$target_arg"* ]] && { target="$b"; break; }
+            [[ "$b" == *"$target_arg"* ]] && {
+                target="$b"; break
+            }
         done
         if [ -z "${target:-}" ]; then
             print_error "No backup matching '$target_arg'"
@@ -333,7 +350,9 @@ restore_launcher_data() {
     fi
 
     mkdir -p "$prefix_c"
-    tar -xzf "$target" -C "$prefix_c" || { print_error "Restore failed"; return 1; }
+    tar -xzf "$target" -C "$prefix_c" || {
+        print_error "Restore failed"; return 1
+    }
     print_success "Launcher data restored from $(basename "$target")"
 }
 
@@ -363,8 +382,8 @@ init() {
         print_info "winetricks not in PATH; downloading to ~/.local/bin (no sudo needed)..."
         mkdir -p "${HOME}/.local/bin"
         if wget -q -O "${HOME}/.local/bin/winetricks" \
-                "https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks" \
-                && chmod +x "${HOME}/.local/bin/winetricks"; then
+            "https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks" \
+            && chmod +x "${HOME}/.local/bin/winetricks"; then
             export PATH="${HOME}/.local/bin:${PATH}"
             print_success "winetricks installed to ~/.local/bin/winetricks"
         else
@@ -386,7 +405,7 @@ init() {
     [ -d "$_wcfg_pfx" ] || _wcfg_pfx="$WINEPREFIX"
     WINEPREFIX="$_wcfg_pfx" "$_wcfg_wine" winecfg -v win10 >/dev/null 2>&1 || true
     WINEPREFIX="$_wcfg_pfx" "$_wcfg_wine" reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "VideoMemorySize" /t REG_SZ /d "8192" /f >/dev/null 2>&1 || true
-    WINEPREFIX="$_wcfg_pfx" "$_wcfg_wine" reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "CSMT"           /t REG_SZ /d "enabled" /f >/dev/null 2>&1 || true
+    WINEPREFIX="$_wcfg_pfx" "$_wcfg_wine" reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "CSMT" /t REG_SZ /d "enabled" /f >/dev/null 2>&1 || true
 
     print_success "Wine prefix initialised"
 
@@ -422,20 +441,22 @@ full_setup() {
         _stash_launcher_data && _had_data=1 || true
     fi
 
-    purge   # removes prefix AND existing GE-Proton installation
+    purge # removes prefix AND existing GE-Proton installation
 
     # Always install latest GE-Proton after a full purge.
-    install_proton latest || { print_error "GE-Proton install failed; cannot continue."; return 1; }
+    install_proton latest || {
+        print_error "GE-Proton install failed; cannot continue."; return 1
+    }
 
     # Pre-build the Proton prefix ($WINEPREFIX/pfx) with a no-op so that winetricks can install verbs before any real launcher installer runs.
     print_warning "Building Proton prefix (no op command)..."
     mkdir -p "$WINE_DIR/steam-root" "$WINEPREFIX"
     STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
-    STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
-    PROTON_LOG=0 \
+        STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
+        PROTON_LOG=0 \
         "$PROTON_DIR/proton" run cmd.exe /c exit >/dev/null 2>&1 || true
 
-    WIG_BULK=1 init "$@"    # winetricks verbs run here — prefix now exists
+    WIG_BULK=1 init "$@" # winetricks verbs run here — prefix now exists
     backup
 
     print_info "Installing all registered launchers..."
@@ -482,7 +503,7 @@ quick_setup() {
     print_info "Configuring Wine environment..."
     wine winecfg /v win10 >/dev/null 2>&1 || true
     wine reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "VideoMemorySize" /t REG_SZ /d "8192" /f >/dev/null 2>&1 || true
-    wine reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "CSMT"           /t REG_SZ /d "enabled" /f >/dev/null 2>&1 || true
+    wine reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "CSMT" /t REG_SZ /d "enabled" /f >/dev/null 2>&1 || true
 
     print_info "Installing any missing launchers..."
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -546,7 +567,9 @@ _stash_launcher_data() {
         mkdir -p "$_stash/$(dirname "$_d")"
         mv "$_pc/$_d" "$_stash/$_d" && ((_count++))
     done
-    if [ "$_count" -eq 0 ]; then rm -rf "$_stash"; return 1; fi
+    if [ "$_count" -eq 0 ]; then
+        rm -rf "$_stash"; return 1
+    fi
     print_info "Stashed $_count launcher data directories"
 }
 
@@ -585,7 +608,8 @@ _map_external_drives() {
     local -A _mapped=()
     for _lnk in "$_dd"/[a-y]:; do
         [ -L "$_lnk" ] || continue
-        local _t; _t=$(readlink -f "$_lnk" 2>/dev/null) && _mapped["$_t"]=1
+        local _t
+        _t=$(readlink -f "$_lnk" 2>/dev/null) && _mapped["$_t"]=1
     done
 
     local -a _candidates=()
@@ -594,24 +618,31 @@ _map_external_drives() {
         _candidates+=("$_d")
     done < <(find "$_uid_media" -maxdepth 1 -mindepth 1 -type d -print0 2>/dev/null)
     while IFS= read -r -d '' _d; do
-        local _fs; _fs=$(findmnt -n -o FSTYPE "$_d" 2>/dev/null)
-        case "${_fs:-}" in tmpfs|sysfs|proc|devtmpfs|"") continue ;; esac
+        local _fs
+        _fs=$(findmnt -n -o FSTYPE "$_d" 2>/dev/null)
+        case "${_fs:-}" in tmpfs | sysfs | proc | devtmpfs | "") continue ;; esac
         _candidates+=("$_d")
     done < <(find /mnt -maxdepth 1 -mindepth 1 -type d -print0 2>/dev/null)
     if [ -n "${WINE_EXTRA_DRIVES:-}" ]; then
-        local -a _xd; IFS=':' read -ra _xd <<< "$WINE_EXTRA_DRIVES"
+        local -a _xd
+        IFS=':' read -ra _xd <<<"$WINE_EXTRA_DRIVES"
         for _p in "${_xd[@]}"; do [ -d "$_p" ] && _candidates+=("$_p"); done
     fi
 
     for _mnt in "${_candidates[@]}"; do
         [ -d "$_mnt" ] || continue
-        local _real; _real=$(readlink -f "$_mnt") || continue
+        local _real
+        _real=$(readlink -f "$_mnt") || continue
         [[ -n "${_mapped[$_real]:-}" ]] && continue
         local _letter=""
         for _l in d e f g h i j k l m n o p q r s t u v w x y; do
-            [ -L "$_dd/${_l}:" ] || { _letter="$_l"; break; }
+            [ -L "$_dd/${_l}:" ] || {
+                _letter="$_l"; break
+            }
         done
-        [ -z "$_letter" ] && { print_warning "No free Wine drive letter for: $_real"; break; }
+        [ -z "$_letter" ] && {
+            print_warning "No free Wine drive letter for: $_real"; break
+        }
         ln -sfn "$_real" "$_dd/${_letter}:" 2>/dev/null \
             && _mapped["$_real"]=1 \
             && print_info "Drive ${_letter^^}: → $_real  (update game library path in launcher settings to use ${_letter^^}:)"
@@ -669,7 +700,9 @@ configure_wine_drives() {
 fix_z_drive() {
     print_info "Removing Z: drive mount from Wine prefix..."
 
-    [ -d "$WINEPREFIX" ] || { print_warning "Wine prefix not found at $WINEPREFIX"; return 1; }
+    [ -d "$WINEPREFIX" ] || {
+        print_warning "Wine prefix not found at $WINEPREFIX"; return 1
+    }
 
     local dosdevices_dir="$WINEPREFIX/pfx/dosdevices"
 
@@ -688,12 +721,14 @@ fix_z_drive() {
 unmount_z() {
     print_info "Unmounting Z: drive from Wine..."
 
-    [ -d "$WINEPREFIX" ] || { print_warning "Wine prefix not found at $WINEPREFIX"; return 1; }
+    [ -d "$WINEPREFIX" ] || {
+        print_warning "Wine prefix not found at $WINEPREFIX"; return 1
+    }
 
     local dosdevices_dir="$WINEPREFIX/pfx/dosdevices"
 
     if [ -L "$dosdevices_dir/z:" ]; then
-        readlink "$dosdevices_dir/z:" > "$dosdevices_dir/.z_drive_backup"
+        readlink "$dosdevices_dir/z:" >"$dosdevices_dir/.z_drive_backup"
         rm "$dosdevices_dir/z:"
         print_success "Z: drive unmounted"
     else
@@ -711,7 +746,9 @@ unmount_z() {
 mount_z() {
     print_info "Mounting Z: drive in Wine..."
 
-    [ -d "$WINEPREFIX" ] || { print_warning "Wine prefix not found at $WINEPREFIX"; return 1; }
+    [ -d "$WINEPREFIX" ] || {
+        print_warning "Wine prefix not found at $WINEPREFIX"; return 1
+    }
 
     local dosdevices_dir="$WINEPREFIX/pfx/dosdevices"
     local backup_file="$dosdevices_dir/.z_drive_backup"
@@ -732,7 +769,9 @@ mount_z() {
 suppress_z_warnings() {
     print_info "Suppressing Wine Z: drive serial number warnings..."
 
-    [ -d "$WINEPREFIX" ] || { print_warning "Wine prefix not found at $WINEPREFIX"; return 1; }
+    [ -d "$WINEPREFIX" ] || {
+        print_warning "Wine prefix not found at $WINEPREFIX"; return 1
+    }
 
     wine reg add "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\VxD\SMCFS" \
         /v "IgnoreSerialNumbers" /t REG_SZ /d "1" /f >/dev/null 2>&1
@@ -770,7 +809,7 @@ kill_wine() {
     [ "${#_pids[@]}" -gt 0 ] && kill -TERM "${_pids[@]}" 2>/dev/null || true
 
     # Also terminate by path for Proton runner processes whose env may not propagate WINEPREFIX
-    pkill -TERM -f "$WINE_DIR"   2>/dev/null || true
+    pkill -TERM -f "$WINE_DIR" 2>/dev/null || true
     pkill -TERM -f "$PROTON_DIR" 2>/dev/null || true
 
     sleep 1
@@ -778,13 +817,14 @@ kill_wine() {
     # Force-kill anything that ignored SIGTERM
     WINEPREFIX="$_pfx" "$_wineserver" -k 2>/dev/null || true
     [ "${#_pids[@]}" -gt 0 ] && kill -9 "${_pids[@]}" 2>/dev/null || true
-    pkill -9 -f "wineserver"       2>/dev/null || true
+    pkill -9 -f "wineserver" 2>/dev/null || true
     pkill -9 -f "wine64-preloader" 2>/dev/null || true
-    pkill -9 -f "wine-preloader"   2>/dev/null || true
-    pkill -9 -f "$PROTON_DIR"      2>/dev/null || true
+    pkill -9 -f "wine-preloader" 2>/dev/null || true
+    pkill -9 -f "$PROTON_DIR" 2>/dev/null || true
 
     # Remove stale POSIX socket files; lingering sockets keep phantom GNOME taskbar entries alive.
-    local _uid; _uid=$(id -u)
+    local _uid
+    _uid=$(id -u)
     rm -f "/tmp/.wine-$_uid/server-"* 2>/dev/null || true
 
     sleep 0.5
@@ -822,7 +862,8 @@ install_proton() {
     print_info "Installing Proton-GE $version..."
 
     # GE-Proton11+ uses arch-suffixed tarballs; older releases used the bare tag name.
-    local _arch; _arch=$(uname -m)
+    local _arch
+    _arch=$(uname -m)
     local _archives=("${version}-${_arch}.tar.gz" "${version}.tar.gz")
     mkdir -p "$PROTON_DIR"
 
@@ -836,7 +877,8 @@ install_proton() {
         if [ -f "$_cached" ]; then
             if gzip -t "$_cached" 2>/dev/null; then
                 print_info "Using cached Proton tarball: $_try"
-                archive="$_try"; archive_path="$_cached"; break
+                archive="$_try"
+                archive_path="$_cached"; break
             else
                 print_warning "Cached tarball corrupt (partial download?) — deleting and re-downloading..."
                 rm -f "$_cached"
@@ -846,7 +888,8 @@ install_proton() {
         for _attempt in 1 2 3; do
             print_info "Downloading ${_try} (attempt ${_attempt}/3)..."
             if wget -q --show-progress -O "$_cached" "$_url"; then
-                archive="$_try"; archive_path="$_cached"; break 2
+                archive="$_try"
+                archive_path="$_cached"; break 2
             fi
             rm -f "$_cached"
             [ "$_attempt" -lt 3 ] && sleep $((_attempt * 2))
@@ -894,7 +937,7 @@ list_proton() {
         return 1
     fi
     local _curr_ver=""
-    [ -f "$PROTON_DIR/version" ] && _curr_ver=$(tr -d '[:space:]' < "$PROTON_DIR/version")
+    [ -f "$PROTON_DIR/version" ] && _curr_ver=$(tr -d '[:space:]' <"$PROTON_DIR/version")
     echo "│ Available GE-Proton releases (newest first):"
     echo "$tags" | while IFS= read -r tag; do
         current_marker=""
