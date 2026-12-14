@@ -1,4 +1,17 @@
 
+## [0.1.3] - 2026-12-14
+
+### Added
+- add fl studio registry and url fallback
+
+### Fixed
+- apply ShellCheck, shfmt and CodeQL remediation
+
+### Changed
+- chore(dc-init): load workflows,actions,docs
+- chore(dc-init): update workflows,actions
+- chore: convert American spellings to British English
+
 ## [0.1.2] - 2026-10-19
 
 ### Added
