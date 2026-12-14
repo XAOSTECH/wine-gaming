@@ -6,6 +6,7 @@
 
 ### Fixed
 - apply ShellCheck, shfmt and CodeQL remediation
+- restore canonical launcher keys so full setup and wig launch resolve every registered app
 
 ### Changed
 - chore(dc-init): load workflows,actions,docs
