@@ -84,3 +84,37 @@ teardown() {
     [ -f "$gog_dir/GalaxyClient.exe" ]
     [ -f "$gog_data/Galaxy/login.dat" ]
 }
+
+@test "Ubisoft local installer is discovered and preferred" {
+    source "$PROJECT_ROOT/lib/config.sh"
+    source "$PROJECT_ROOT/lib/registry.sh"
+    source "$PROJECT_ROOT/lib/prefix.sh"
+
+    local installer
+    installer=$(find_local_installer ubisoft-connect)
+
+    [ -f "$installer" ]
+    [ "$(basename "$installer")" = "UbisoftConnectInstaller.exe" ]
+
+    install_app() {
+        [ "$1" = "ubisoft-connect" ]
+        [ "$2" = "$installer" ]
+    }
+
+    run _install_with_fallback ubisoft-connect
+    [ "$status" -eq 0 ]
+}
+
+@test "Ubisoft modern executable location is detected" {
+    source "$PROJECT_ROOT/lib/config.sh"
+    source "$PROJECT_ROOT/lib/registry.sh"
+
+    local ubisoft_dir="$WINEPREFIX/pfx/drive_c/Program Files (x86)/Ubisoft/Ubisoft Game Launcher"
+    mkdir -p "$ubisoft_dir"
+    touch "$ubisoft_dir/UbisoftConnect.exe"
+
+    run find_app_exe ubisoft-connect
+
+    [ "$status" -eq 0 ]
+    [ "$output" = "$ubisoft_dir/UbisoftConnect.exe" ]
+}

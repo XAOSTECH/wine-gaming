@@ -119,6 +119,18 @@ assert_absent() {
     assert_absent "$WINEPREFIX/pfx/dosdevices/g::"
 }
 
+@test "Proton mount paths include Games and custom drives" {
+    mkdir -p "$TEST_ROOT/Games" "$TEST_ROOT/MountedGames"
+    configure_wine_drives G "$TEST_ROOT/Games" >/dev/null 2>&1
+    configure_wine_drives D "$TEST_ROOT/MountedGames" >/dev/null 2>&1
+
+    _prepare_proton_mount_paths
+
+    [[ "$PRESSURE_VESSEL_FILESYSTEMS_RW" == *"$WINEPREFIX"* ]]
+    [[ "$PRESSURE_VESSEL_FILESYSTEMS_RW" == *"$TEST_ROOT/Games"* ]]
+    [[ "$PRESSURE_VESSEL_FILESYSTEMS_RW" == *"$TEST_ROOT/MountedGames"* ]]
+}
+
 @test "external launcher wrapper restores host root Z mapping" {
     source "$PROJECT_ROOT/lib/config.sh"
     source "$PROJECT_ROOT/lib/registry.sh"
