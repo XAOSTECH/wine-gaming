@@ -80,6 +80,7 @@ launch_app() {
         export PROTON_ENABLE_WAYLAND=0
         mkdir -p "$WINEPREFIX"
         _prepare_z_drive
+        _prepare_drive_mappings
         _map_external_drives
 
         cd "$exe_dir"
@@ -122,12 +123,14 @@ launch_app() {
         (
             sleep 2
             _prepare_z_drive
+            _prepare_drive_mappings
             _map_external_drives
         ) &
     else
         print_warning "Proton not available, using Wine fallback"
         export WINEDEBUG="${WINEDEBUG:--all}"
         _prepare_z_drive
+        _prepare_drive_mappings
         export WINEPREFIX="$WINEPREFIX/pfx"
         cd "$exe_dir"
         if [ "$_verbose" -eq 1 ]; then
@@ -174,6 +177,7 @@ launch_external_exe() {
     print_info "Launching external Windows binary in managed prefix..."
     print_info "File: $exe_path"
     _prepare_z_drive
+    _prepare_drive_mappings
     _map_external_drives
 
     if [ -x "$PROTON_DIR/proton" ]; then

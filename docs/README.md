@@ -350,9 +350,14 @@ export WINETRICKS_DOWNLOADER=wget
 # Map Z: to a specific host directory
 ./setup configure-drives Z /path/to/host-directory
 
+# Map /home/user/Games as G: drive
+./setup configure-drives G /home/user/Games
+
 # List current mappings
 ls -la ~/.wine-gaming/prefix/pfx/dosdevices/
 ```
+
+Custom D:–Y: mappings are stored by wine-gaming and re-applied when launchers or desktop shortcuts start. Wine dosdevices entries use lower-case names (`d:`, `g:`), and ordinary filesystem drives do not get `/dev/null` device links.
 
 ### Run Wine Commands Directly
 ```bash

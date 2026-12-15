@@ -409,6 +409,7 @@ init() {
 
     print_success "Wine prefix initialised"
     _prepare_z_drive
+    _prepare_drive_mappings
     _map_external_drives
 
     # Auto-install the wig wrapper and aliases so wine-gaming commands work globally.
@@ -615,14 +616,75 @@ _prepare_z_drive() {
             ln -sfn "/" "$_dd/z:" 2>/dev/null || true
             ;;
     esac
-
-    # /dev/null device node lets Wine query the volume without EACCES.
-    ln -sfn "/dev/null" "$_dd/z::" 2>/dev/null || true
+    rm -f "$_dd/z::" 2>/dev/null || true
 }
 
 # Retain the old name for wrappers and callers that predate the Z: drive migration.
 _sandbox_z_drive() {
     _prepare_z_drive
+}
+
+# Preserve explicitly configured D:/E:/G: mappings across Wine/Proton restarts.
+# Entries are stored as "letter|absolute-host-path", one per line.
+_prepare_drive_mappings() {
+    local _dd="$WINEPREFIX/pfx/dosdevices"
+    local _mapping_file="$WINEPREFIX/pfx/.wg-drive-mappings"
+    [ -d "$_dd" ] || return 0
+
+    local _letter
+    for _letter in d e f g h i j k l m n o p q r s t u v w x y; do
+        rm -f "$_dd/${_letter}::" "$_dd/${_letter^^}::" 2>/dev/null || true
+
+        # Migrate legacy uppercase dosdevice names created by older configure-drives runs.
+        if [ -L "$_dd/${_letter^^}:" ]; then
+            local _legacy_target
+            _legacy_target=$(readlink -f "$_dd/${_letter^^}:" 2>/dev/null || true)
+            rm -f "$_dd/${_letter^^}:"
+            if [ -n "$_legacy_target" ] && [ -d "$_legacy_target" ]; then
+                ln -sfn "$_legacy_target" "$_dd/${_letter}:"
+                mkdir -p "$(dirname "$_mapping_file")"
+                local _tmp="${_mapping_file}.tmp"
+                grep -v "^${_letter}|" "$_mapping_file" 2>/dev/null >"$_tmp" || true
+                printf '%s|%s\n' "$_letter" "$_legacy_target" >>"$_tmp"
+                mv "$_tmp" "$_mapping_file"
+            fi
+        fi
+    done
+
+    [ -f "$_mapping_file" ] || return 0
+
+    local _entry _stored_letter _target
+    while IFS='|' read -r _stored_letter _target; do
+        _stored_letter="${_stored_letter,,}"
+        case "$_stored_letter" in
+            d | e | f | g | h | i | j | k | l | m | n | o | p | q | r | s | t | u | v | w | x | y) ;;
+            *) continue ;;
+        esac
+        [ -n "$_target" ] || continue
+        _target=$(readlink -f "$_target" 2>/dev/null || true)
+        [ -n "$_target" ] && [ -d "$_target" ] || continue
+        rm -f "$_dd/${_stored_letter}:" "$_dd/${_stored_letter^^}:" 2>/dev/null || true
+        ln -sfn "$_target" "$_dd/${_stored_letter}:"
+    done <"$_mapping_file"
+}
+
+_set_drive_mapping() {
+    local _letter="${1:-}"
+    local _target="${2:-}"
+    case "${_letter,,}" in
+        d | e | f | g | h | i | j | k | l | m | n | o | p | q | r | s | t | u | v | w | x | y) ;;
+        *) return 1 ;;
+    esac
+    [ -n "$_target" ] || return 1
+    _target=$(readlink -f "$_target" 2>/dev/null || true)
+    [ -n "$_target" ] && [ -d "$_target" ] || return 1
+
+    local _mapping_file="$WINEPREFIX/pfx/.wg-drive-mappings"
+    mkdir -p "$(dirname "$_mapping_file")"
+    local _tmp="${_mapping_file}.tmp"
+    grep -v "^${_letter,,}|" "$_mapping_file" 2>/dev/null >"$_tmp" || true
+    printf '%s|%s\n' "${_letter,,}" "$_target" >>"$_tmp"
+    mv "$_tmp" "$_mapping_file"
 }
 
 # Auto-detect mounted external volumes and map each to the next free drive letter
@@ -631,6 +693,7 @@ _sandbox_z_drive() {
 _map_external_drives() {
     local _dd="$WINEPREFIX/pfx/dosdevices"
     [ -d "$_dd" ] || return 0
+    _prepare_drive_mappings
 
     local -A _mapped=()
     for _lnk in "$_dd"/[a-y]:; do
@@ -673,11 +736,7 @@ _map_external_drives() {
         ln -sfn "$_real" "$_dd/${_letter}:" 2>/dev/null \
             && _mapped["$_real"]=1 \
             && print_info "Drive ${_letter^^}: → $_real  (update game library path in launcher settings to use ${_letter^^}:)"
-        # /dev/null lets Wine open the device node without root (prevents EACCES for all mapped drives).
-        ln -sfn "/dev/null" "$_dd/${_letter}::" 2>/dev/null || true
     done
-    # Z: always exists; give it a :: node too so installs suppress the EACCES probe.
-    [ -L "$_dd/z:" ] && [ ! -L "$_dd/z::" ] && ln -sfn "/dev/null" "$_dd/z::" 2>/dev/null || true
 }
 
 # Configure Wine drive letter mappings.
@@ -695,7 +754,7 @@ configure_wine_drives() {
     if [ -n "$1" ] && [ -n "$2" ]; then
         local drive_letter="${1:0:1}"
         local mount_path="$2"
-        drive_letter="${drive_letter^^}"
+        drive_letter="${drive_letter,,}"
 
         if [ ! -d "$mount_path" ]; then
             print_error "Mount path does not exist: $mount_path"
@@ -703,26 +762,38 @@ configure_wine_drives() {
         fi
         mount_path=$(readlink -f "$mount_path")
 
-        if [ "$drive_letter" = "Z" ]; then
+        if [ "$drive_letter" = "z" ]; then
             printf 'custom\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
             printf '%s\n' "$mount_path" >"$WINEPREFIX/pfx/.wg-z-drive-target"
+        elif [ "$drive_letter" != "z" ]; then
+            _set_drive_mapping "$drive_letter" "$mount_path"
         fi
 
+        rm -f "$dosdevices_dir/${drive_letter^^}:" "$dosdevices_dir/${drive_letter^^}::" 2>/dev/null || true
         [ -L "$dosdevices_dir/${drive_letter}:" ] && rm "$dosdevices_dir/${drive_letter}:" \
             && print_info "Removed existing ${drive_letter}: symlink"
 
         ln -sfn "$mount_path" "$dosdevices_dir/${drive_letter}:"
-        print_success "Created symlink: ${drive_letter}: -> $mount_path"
-        ln -sfn "/dev/null" "$dosdevices_dir/${drive_letter}::" 2>/dev/null || true
+        print_success "Created symlink: ${drive_letter^^}: -> $mount_path"
+        rm -f "$dosdevices_dir/${drive_letter}::" 2>/dev/null || true
     fi
 
     print_info "Current Wine drive mappings:"
     ls -la "$dosdevices_dir" | grep -E "^l" | awk '{print "  " $NF " -> " $11}'
 
     print_info "Refreshing Wine configuration..."
-    wineserver -k >/dev/null 2>&1
-    WINEPREFIX="$WINEPREFIX/pfx" wineboot -r >/dev/null 2>&1 || true
+    local _pfx_wineserver="$PROTON_DIR/files/bin/wineserver"
+    if [ -x "$_pfx_wineserver" ]; then
+        WINEPREFIX="$WINEPREFIX/pfx" "$_pfx_wineserver" -k >/dev/null 2>&1 || true
+    else
+        WINEPREFIX="$WINEPREFIX/pfx" wineserver -k >/dev/null 2>&1 || true
+    fi
+    local _pfx_wine="wine"
+    [ -x "$PROTON_DIR/files/bin/wine64" ] && _pfx_wine="$PROTON_DIR/files/bin/wine64"
+    [ -x "$PROTON_DIR/files/bin/wine" ] && _pfx_wine="$PROTON_DIR/files/bin/wine"
+    WINEPREFIX="$WINEPREFIX/pfx" "$_pfx_wine" wineboot -r >/dev/null 2>&1 || true
     _prepare_z_drive
+    _prepare_drive_mappings
 
     print_success "Drive configuration complete. Restart Wine apps to see changes."
 }
@@ -819,7 +890,6 @@ mount_z() {
         printf 'root\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
     fi
     rm -f "$dosdevices_dir/z::" 2>/dev/null || true
-    ln -sfn "/dev/null" "$dosdevices_dir/z::" 2>/dev/null || true
 
     return 0
 }

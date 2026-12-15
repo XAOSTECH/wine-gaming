@@ -60,7 +60,7 @@ assert_absent() {
     _sandbox_z_drive
 
     assert_symlink "$WINEPREFIX/pfx/dosdevices/z:" "/"
-    assert_symlink "$WINEPREFIX/pfx/dosdevices/z::" "/dev/null"
+    assert_absent "$WINEPREFIX/pfx/dosdevices/z::"
 }
 
 @test "fix-z-drive remains hidden after launch-time reapply" {
@@ -86,6 +86,7 @@ assert_absent() {
     _sandbox_z_drive
 
     assert_symlink "$WINEPREFIX/pfx/dosdevices/z:" "/"
+    assert_absent "$WINEPREFIX/pfx/dosdevices/z::"
 }
 
 @test "custom Z target is preserved" {
@@ -95,7 +96,7 @@ assert_absent() {
     _sandbox_z_drive
 
     assert_symlink "$WINEPREFIX/pfx/dosdevices/z:" "$TEST_ROOT/custom-location"
-    assert_symlink "$WINEPREFIX/pfx/dosdevices/z::" "/dev/null"
+    assert_absent "$WINEPREFIX/pfx/dosdevices/z::"
 }
 
 @test "custom G drive persists without a null volume link" {
@@ -147,4 +148,5 @@ EOF
     [ "$status" -eq 0 ]
 
     assert_symlink "$WINEPREFIX/pfx/dosdevices/z:" "/"
+    assert_absent "$WINEPREFIX/pfx/dosdevices/z::"
 }

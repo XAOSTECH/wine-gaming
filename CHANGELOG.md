@@ -10,6 +10,7 @@
 - quote canonical launcher keys so formatting tools keep hyphens intact
 - preserve Z: host-root access instead of replacing it with an inert sandbox across launches
 - add reset command with GOG alternate executable detection and launcher-data restoration
+- fix custom D:/G: drive names and preserve mappings without null-volume device links
 
 ### Changed
 - chore(dc-init): load workflows,actions,docs

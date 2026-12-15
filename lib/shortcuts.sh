@@ -148,6 +148,7 @@ unset _lib
 
 parse_app_config "$APP_KEY" || exit 1
 _prepare_z_drive
+_prepare_drive_mappings
 _map_external_drives
 
 # Apply default + per-app profile (FPS cap, HUD, FSR, NVAPI, gamemode, …)
@@ -175,7 +176,7 @@ if [ -x "$PROTON_DIR/proton" ]; then
 else
     eval "${WG_LAUNCH_PREFIX}wine \"\$EXE_BIN\"" >"$LOG_FILE" 2>&1 &
 fi
-    ( _i=0; while [ ${_i} -lt 20 ]; do _prepare_z_drive; _map_external_drives; sleep 0.5; _i=$((_i+1)); done ) &
+    ( _i=0; while [ ${_i} -lt 20 ]; do _prepare_z_drive; _prepare_drive_mappings; _map_external_drives; sleep 0.5; _i=$((_i+1)); done ) &
 LAUNCHER_EOF
 
     sed -i "s|%APP_KEY%|$app_key|g" "$launcher"
@@ -413,13 +414,33 @@ _wg_prepare_z_drive() {
             ln -sfn "/" "\${_dd}/z:" 2>/dev/null || true
             ;;
     esac
-    ln -sfn "/dev/null" "\${_dd}/z::" 2>/dev/null || true
+    rm -f "\${_dd}/z::" 2>/dev/null || true
+}
+
+_wg_prepare_drive_mappings() {
+    [ -d "\${_dd}" ] || return 0
+    local _mapping_file="${WINEPREFIX}/pfx/.wg-drive-mappings"
+    [ -f "\${_mapping_file}" ] || return 0
+    local _letter _target
+    while IFS='|' read -r _letter _target; do
+        _letter=\$(printf '%s' "\${_letter}" | tr '[:upper:]' '[:lower:]')
+        case "\${_letter}" in
+            d | e | f | g | h | i | j | k | l | m | n | o | p | q | r | s | t | u | v | w | x | y) ;;
+            *) continue ;;
+        esac
+        [ -n "\${_target}" ] || continue
+        _target=\$(readlink -f "\${_target}" 2>/dev/null || true)
+        [ -n "\${_target}" ] && [ -d "\${_target}" ] || continue
+        rm -f "\${_dd}/\${_letter^^}:" "\${_dd}/\${_letter^^}::" "\${_dd}/\${_letter}::" 2>/dev/null || true
+        ln -sfn "\${_target}" "\${_dd}/\${_letter}:" 2>/dev/null || true
+    done <"\${_mapping_file}"
 }
 
 _wg_prepare_z_drive
+_wg_prepare_drive_mappings
 cd "${launch_dir}" || exit 1
 "${PROTON_DIR}/proton" run "${launch_exe}" ${launch_args} >"${WINE_DIR}/${app_key}.log" 2>&1 &
-( _i=0; while [ \${_i} -lt 20 ]; do _wg_prepare_z_drive; sleep 0.5; _i=\$((\${_i}+1)); done ) &
+( _i=0; while [ \${_i} -lt 20 ]; do _wg_prepare_z_drive; _wg_prepare_drive_mappings; sleep 0.5; _i=\$((\${_i}+1)); done ) &
 LAUNCHER_EOF
     chmod +x "$launcher"
 
