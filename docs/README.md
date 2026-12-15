@@ -124,6 +124,7 @@ Z: maps to the host root by default. Launchers and Proton/GOG desktop wrappers p
 ./setup install <app-key>           # Install launcher
 ./setup install <app-key> <path>    # Install with custom installer path
 ./setup install-all                 # Install all registered launchers
+./setup reset <app-key>             # Reinstall one launcher while preserving login/data
 ./setup uninstall <app-key>         # Uninstall launcher
 ./setup launch <app-key>            # Launch installed app
 ./setup launch-exe /path/Game.exe   # Launch external .exe/.msi in managed prefix

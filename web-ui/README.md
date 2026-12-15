@@ -34,6 +34,7 @@ Then open: **http://localhost:3000**
 - **Show Installers** - Display available installers in ./installers/
 - **Quick Setup** - Reinitialize dependencies + install missing apps
 - **Full Setup** - Complete fresh install (purge + init + install all)
+- **Reset GOG Galaxy** - Reinstall GOG while preserving launcher login and data
 - **Launch [App]** - Start a launcher:
   - Launch GOG Galaxy
   - Launch Epic Games

@@ -546,7 +546,7 @@ quick_setup() {
 _stash_launcher_data() {
     local _pc="$WINEPREFIX/pfx/drive_c"
     [ -d "$_pc" ] || return 1
-    local _stash="$WINE_DIR/.launcher-stash"
+    local _stash="${1:-$WINE_DIR/.launcher-stash}"
     rm -rf "$_stash" && mkdir -p "$_stash"
     local -a _dirs=(
         "users/steamuser/AppData/Local/GOG.com"
@@ -567,7 +567,7 @@ _stash_launcher_data() {
     for _d in "${_dirs[@]}"; do
         [ -d "$_pc/$_d" ] || continue
         mkdir -p "$_stash/$(dirname "$_d")"
-        mv "$_pc/$_d" "$_stash/$_d" && ((_count++))
+        mv "$_pc/$_d" "$_stash/$_d" && ((_count += 1))
     done
     if [ "$_count" -eq 0 ]; then
         rm -rf "$_stash"; return 1
@@ -577,7 +577,7 @@ _stash_launcher_data() {
 
 # Merge the stash back into a freshly-built prefix. Uses cp -rT for directory merge.
 _unstash_launcher_data() {
-    local _stash="$WINE_DIR/.launcher-stash"
+    local _stash="${1:-$WINE_DIR/.launcher-stash}"
     [ -d "$_stash" ] || return 0
     local _pc="$WINEPREFIX/pfx/drive_c"
     if [ ! -d "$_pc" ]; then

@@ -60,7 +60,7 @@ mkdir -p "$WINE_DIR" "$BACKUP_DIR" "$CACHE_DIR" "$BIN_DIR" "$APPS_DIR" 2>/dev/nu
 declare -A APP_REGISTRY=(
     ["ea-desktop"]="EA Desktop|Program Files/Electronic Arts/EA Desktop/EA Desktop/EADesktop.exe|https://origin-a.akamaihd.net/EA-Desktop-Client-Download/installer-releases/EAapp-13.759.2.6273-14790298.msi|Program Files/Electronic Arts|AppData/Local/Electronic Arts|AppData/Roaming/Electronic Arts"
 
-    ["gog-galaxy"]="GOG Galaxy|Program Files (x86)/GOG Galaxy/GalaxyClient.exe|https://webinstallers.gog-statics.com/download/GOG_Galaxy_2.0.exe|Program Files (x86)/GOG Galaxy|AppData/Local/GOG.com|AppData/Roaming/GOG.com"
+    ["gog-galaxy"]="GOG Galaxy|Program Files (x86)/GOG Galaxy/GalaxyClient.exe|https://webinstallers.gog-statics.com/download/GOG_Galaxy_2.0.exe|Program Files (x86)/GOG Galaxy|users/steamuser/AppData/Local/GOG.com|users/steamuser/AppData/Roaming/GOG.com|ProgramData/GOG.com"
 
     ["epic-games"]="Epic Games Launcher|Program Files/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe|https://launcher-public-service-prod.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncherInstaller.msi|Program Files/Epic Games|AppData/Local/EpicGamesLauncher|ProgramData/Epic"
 

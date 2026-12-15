@@ -9,6 +9,7 @@
 - restore canonical launcher keys so full setup and wig launch resolve every registered app
 - quote canonical launcher keys so formatting tools keep hyphens intact
 - preserve Z: host-root access instead of replacing it with an inert sandbox across launches
+- add reset command with GOG alternate executable detection and launcher-data restoration
 
 ### Changed
 - chore(dc-init): load workflows,actions,docs

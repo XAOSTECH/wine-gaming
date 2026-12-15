@@ -50,6 +50,7 @@ const ALLOWED_COMMANDS = {
   'launch-epic': './setup launch epic-games',
   'launch-gog': './setup launch gog-galaxy',
   'launch-ea': './setup launch ea-desktop',
+  'reset-gog': './setup reset gog-galaxy',
   'unmount-z': './setup unmount-z',
   'mount-z': './setup mount-z',
   'suppress-warnings': './setup suppress-z-warnings'

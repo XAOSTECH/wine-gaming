@@ -451,6 +451,8 @@ uninstall_app() {
 
     local pfx_dir="$WINEPREFIX/pfx"
     local removed_count=0
+    local exe_path=""
+    exe_path=$(find_app_exe "$app_key" 2>/dev/null || true)
 
     IFS='|' read -r -a paths <<<"${APP_REGISTRY[$app_key]}"
 
@@ -462,9 +464,22 @@ uninstall_app() {
         if [ -e "$full_path" ]; then
             print_info "Removing: $uninstall_path"
             rm -rf "$full_path"
-            ((removed_count++))
+            ((removed_count += 1))
         fi
     done
+
+    # Resolve the executable before removing registry paths. This also catches
+    # launchers installed somewhere outside the registry's primary location.
+    if [ -n "$exe_path" ] && [ -f "$exe_path" ]; then
+        local exe_dir
+        exe_dir=$(dirname "$exe_path")
+        if [ "$exe_dir" != "$pfx_dir/drive_c" ] && [[ "$exe_dir" == "$pfx_dir/drive_c/"* ]] \
+            && [ -d "$exe_dir" ]; then
+            print_info "Removing detected executable directory: ${exe_dir#"$pfx_dir/drive_c"/}"
+            rm -rf "$exe_dir"
+            ((removed_count += 1))
+        fi
+    fi
 
     if [ "$removed_count" -gt 0 ]; then
         print_success "$APP_NAME uninstalled ($removed_count paths removed)"
@@ -474,6 +489,53 @@ uninstall_app() {
     fi
 
     return 0
+}
+
+# Reinstall one launcher without recreating the whole prefix. Launcher login
+# and profile data are stashed first and restored even if reinstallation fails.
+# Usage: reset_app "app-key"
+reset_app() {
+    local app_key="$1"
+
+    parse_app_config "$app_key" || return 1
+
+    print_info "Resetting $APP_NAME..."
+
+    if declare -F kill_wine >/dev/null 2>&1; then
+        kill_wine >/dev/null 2>&1 || true
+    fi
+
+    local stashed=0
+    if declare -F _stash_launcher_data >/dev/null 2>&1; then
+        local reset_stash="$WINE_DIR/.launcher-reset-$$"
+        _stash_launcher_data "$reset_stash" && stashed=1 || true
+    fi
+
+    local reset_failed=0
+
+    uninstall_app "$app_key" || reset_failed=1
+
+    if declare -F _install_with_fallback >/dev/null 2>&1; then
+        _install_with_fallback "$app_key" || reset_failed=1
+    else
+        install_app "$app_key" || reset_failed=1
+    fi
+
+    if [ "$stashed" -eq 1 ] && declare -F _unstash_launcher_data >/dev/null 2>&1; then
+        _unstash_launcher_data "$reset_stash" || reset_failed=1
+    fi
+
+    if [ "$reset_failed" -eq 0 ]; then
+        if [ "$stashed" -eq 1 ]; then
+            print_success "$APP_NAME reset complete — launcher login and profile data restored"
+        else
+            print_success "$APP_NAME reset complete"
+        fi
+        return 0
+    fi
+
+    print_error "$APP_NAME reset did not complete"
+    return 1
 }
 
 # Install every launcher registered in APP_REGISTRY.

@@ -54,6 +54,7 @@ APP MANAGEMENT:
   install <app-key>            Install a launcher
   install <app-key> <path>     Install with a custom local installer
   install-all                  Install all registered launchers
+  reset <app-key>              Reinstall one launcher while preserving launcher login/data
   uninstall <app-key>          Remove a launcher from the prefix
   launch <key>                 Launch any registered app (launcher or user)
   launch <key> --verbose       Launch in foreground with live output (Ctrl-C to stop)
@@ -101,6 +102,7 @@ EXAMPLES:
   ./setup install-proton
   ./setup full
   ./setup install gog-galaxy
+  ./setup reset gog-galaxy
   ./setup launch gog-galaxy
   ./setup launch-exe /path/to/Game.exe
   ./setup install-shortcut '/home/user/Games/GOG Galaxy/Cyberpunk 2077/REDprelauncher.exe'
@@ -168,6 +170,7 @@ main() {
                 install_app "$_ikey" "$_iflag"
             fi ;;
         install-all)         install_all_launchers ;;
+        reset)               reset_app "$2" ;;
         uninstall)           uninstall_app "$2" ;;
         launch)              shift; launch_app "$@" ;;
         launch-exe)          launch_external_exe "$2" ;;

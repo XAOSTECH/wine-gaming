@@ -125,6 +125,7 @@ Available actions:
   • Quick Setup       → Reinit + install missing
   • Full Setup        → Fresh install (purge all)
   • Launch [App]      → Start launcher
+  • Reset GOG Galaxy  → Reinstall GOG while preserving launcher data
   • Unmount Z:        → Hide /mnt (fix disk space)
   • Mount Z:          → Restore /mnt
   • Suppress Warnings → Mute Z: errors
