@@ -98,6 +98,26 @@ assert_absent() {
     assert_symlink "$WINEPREFIX/pfx/dosdevices/z::" "/dev/null"
 }
 
+@test "custom G drive persists without a null volume link" {
+    mkdir -p "$TEST_ROOT/Games"
+
+    configure_wine_drives G "$TEST_ROOT/Games" >/dev/null 2>&1
+
+    assert_symlink "$WINEPREFIX/pfx/dosdevices/g:" "$TEST_ROOT/Games"
+    assert_absent "$WINEPREFIX/pfx/dosdevices/g::"
+
+    rm -f "$WINEPREFIX/pfx/dosdevices/g:"
+    _prepare_drive_mappings
+
+    assert_symlink "$WINEPREFIX/pfx/dosdevices/g:" "$TEST_ROOT/Games"
+    assert_absent "$WINEPREFIX/pfx/dosdevices/g::"
+
+    _map_external_drives
+
+    assert_symlink "$WINEPREFIX/pfx/dosdevices/g:" "$TEST_ROOT/Games"
+    assert_absent "$WINEPREFIX/pfx/dosdevices/g::"
+}
+
 @test "external launcher wrapper restores host root Z mapping" {
     source "$PROJECT_ROOT/lib/config.sh"
     source "$PROJECT_ROOT/lib/registry.sh"
