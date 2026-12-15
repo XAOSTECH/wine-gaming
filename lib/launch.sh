@@ -79,7 +79,7 @@ launch_app() {
         # Force XWayland — native Wayland mode breaks Wine SNI tray ContextMenu dispatch.
         export PROTON_ENABLE_WAYLAND=0
         mkdir -p "$WINEPREFIX"
-        _sandbox_z_drive
+        _prepare_z_drive
         _map_external_drives
 
         cd "$exe_dir"
@@ -118,14 +118,16 @@ launch_app() {
             return 0
         fi
         eval "${WG_LAUNCH_PREFIX}${_env_str}\"\$PROTON_DIR/proton\" run \"\$exe_bin\" ${_args}" >"$WINE_DIR/${app_key}.log" 2>&1 &
-        # Proton wineboot recreates Z:→/ on prefix version upgrades; re-sandbox after it completes.
+        # Wineboot recreates Z: during prefix startup; reapply the selected Z: mode afterwards.
         (
             sleep 2
-            _sandbox_z_drive
+            _prepare_z_drive
+            _map_external_drives
         ) &
     else
         print_warning "Proton not available, using Wine fallback"
         export WINEDEBUG="${WINEDEBUG:--all}"
+        _prepare_z_drive
         export WINEPREFIX="$WINEPREFIX/pfx"
         cd "$exe_dir"
         if [ "$_verbose" -eq 1 ]; then
@@ -171,6 +173,8 @@ launch_external_exe() {
 
     print_info "Launching external Windows binary in managed prefix..."
     print_info "File: $exe_path"
+    _prepare_z_drive
+    _map_external_drives
 
     if [ -x "$PROTON_DIR/proton" ]; then
         export STEAM_COMPAT_DATA_PATH="$WINEPREFIX"

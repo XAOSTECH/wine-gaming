@@ -408,6 +408,8 @@ init() {
     WINEPREFIX="$_wcfg_pfx" "$_wcfg_wine" reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "CSMT" /t REG_SZ /d "enabled" /f >/dev/null 2>&1 || true
 
     print_success "Wine prefix initialised"
+    _prepare_z_drive
+    _map_external_drives
 
     # Auto-install the wig wrapper and aliases so wine-gaming commands work globally.
     if [ -n "${SETUP_SCRIPT_PATH:-}" ] && [ -f "${SETUP_SCRIPT_PATH:-}" ]; then
@@ -587,15 +589,40 @@ _unstash_launcher_data() {
         || print_warning "Stash restore had errors — data kept at $_stash"
 }
 
-# Remap Z: from / to an inert sandbox dir so launchers cannot see the host FS for disk-space checks or path traversal, while keeping Z: visible to Wine.
-_sandbox_z_drive() {
+# Keep Z: pointing to the host root by default. Prefixes previously sandboxed Z:
+# are migrated automatically, while explicit fix/unmount/custom choices remain persistent.
+_prepare_z_drive() {
     local _dd="$WINEPREFIX/pfx/dosdevices"
+    local _mode_file="$WINEPREFIX/pfx/.wg-z-drive-mode"
+    local _target_file="$WINEPREFIX/pfx/.wg-z-drive-target"
     [ -d "$_dd" ] || return 0
-    mkdir -p "$WINEPREFIX/pfx/drive_c/z-sandbox"
-    rm -f "$_dd/z:" "$_dd/z::" 2>/dev/null
-    ln -sfn "../drive_c/z-sandbox" "$_dd/z:" 2>/dev/null || true
-    # /dev/null device node: lets Wine query the volume without EACCES.
+
+    local _mode="root"
+    [ -f "$_mode_file" ] && _mode=$(tr -d '\r\n' <"$_mode_file")
+
+    case "$_mode" in
+        hidden | removed)
+            rm -f "$_dd/z:" "$_dd/z::" 2>/dev/null
+            return 0
+            ;;
+        custom)
+            local _target="/"
+            [ -f "$_target_file" ] && _target=$(cat "$_target_file")
+            [ -d "$_target" ] || _target="/"
+            ln -sfn "$_target" "$_dd/z:" 2>/dev/null || true
+            ;;
+        root | *)
+            ln -sfn "/" "$_dd/z:" 2>/dev/null || true
+            ;;
+    esac
+
+    # /dev/null device node lets Wine query the volume without EACCES.
     ln -sfn "/dev/null" "$_dd/z::" 2>/dev/null || true
+}
+
+# Retain the old name for wrappers and callers that predate the Z: drive migration.
+_sandbox_z_drive() {
+    _prepare_z_drive
 }
 
 # Auto-detect mounted external volumes and map each to the next free drive letter
@@ -668,30 +695,34 @@ configure_wine_drives() {
     if [ -n "$1" ] && [ -n "$2" ]; then
         local drive_letter="${1:0:1}"
         local mount_path="$2"
+        drive_letter="${drive_letter^^}"
 
         if [ ! -d "$mount_path" ]; then
             print_error "Mount path does not exist: $mount_path"
             return 1
         fi
+        mount_path=$(readlink -f "$mount_path")
+
+        if [ "$drive_letter" = "Z" ]; then
+            printf 'custom\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
+            printf '%s\n' "$mount_path" >"$WINEPREFIX/pfx/.wg-z-drive-target"
+        fi
 
         [ -L "$dosdevices_dir/${drive_letter}:" ] && rm "$dosdevices_dir/${drive_letter}:" \
             && print_info "Removed existing ${drive_letter}: symlink"
 
-        ln -s "$mount_path" "$dosdevices_dir/${drive_letter}:"
+        ln -sfn "$mount_path" "$dosdevices_dir/${drive_letter}:"
         print_success "Created symlink: ${drive_letter}: -> $mount_path"
+        ln -sfn "/dev/null" "$dosdevices_dir/${drive_letter}::" 2>/dev/null || true
     fi
 
     print_info "Current Wine drive mappings:"
     ls -la "$dosdevices_dir" | grep -E "^l" | awk '{print "  " $NF " -> " $11}'
 
-    if [ -L "$dosdevices_dir/z:" ]; then
-        rm "$dosdevices_dir/z:"
-        print_info "Removed Z: drive symlink (prevents /mnt auto-mounting)"
-    fi
-
     print_info "Refreshing Wine configuration..."
     wineserver -k >/dev/null 2>&1
     WINEPREFIX="$WINEPREFIX/pfx" wineboot -r >/dev/null 2>&1 || true
+    _prepare_z_drive
 
     print_success "Drive configuration complete. Restart Wine apps to see changes."
 }
@@ -706,12 +737,16 @@ fix_z_drive() {
 
     local dosdevices_dir="$WINEPREFIX/pfx/dosdevices"
 
-    [ -L "$dosdevices_dir/z:" ] && rm "$dosdevices_dir/z:" \
+    [ -L "$dosdevices_dir/z:" ] && rm -f "$dosdevices_dir/z:" \
         && print_success "Z: drive removed from dosdevices"
+    rm -f "$dosdevices_dir/z::" 2>/dev/null || true
+    rm -f "$WINEPREFIX/pfx/.wg-z-drive-target" 2>/dev/null || true
+    printf 'removed\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
 
     wine reg delete \
         "HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2" \
         /v Z: /f 2>/dev/null || true
+    _prepare_z_drive
 
     print_success "Z: drive removed (Wine will use only configured drive letters)"
     return 0
@@ -728,15 +763,23 @@ unmount_z() {
     local dosdevices_dir="$WINEPREFIX/pfx/dosdevices"
 
     if [ -L "$dosdevices_dir/z:" ]; then
-        readlink "$dosdevices_dir/z:" >"$dosdevices_dir/.z_drive_backup"
-        rm "$dosdevices_dir/z:"
+        local _z_target
+        _z_target=$(readlink -f "$dosdevices_dir/z:" 2>/dev/null || readlink "$dosdevices_dir/z:" 2>/dev/null || true)
+        case "$_z_target" in
+            *z-sandbox) _z_target="/" ;;
+        esac
+        printf '%s\n' "${_z_target:-/}" >"$dosdevices_dir/.z_drive_backup"
+        rm -f "$dosdevices_dir/z:" "$dosdevices_dir/z::"
         print_success "Z: drive unmounted"
     else
         print_warning "Z: drive not found (may already be unmounted)"
     fi
+    printf 'hidden\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
+    rm -f "$WINEPREFIX/pfx/.wg-z-drive-target" 2>/dev/null || true
 
     wine reg add "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\VxD\SMCFS" \
         /v "IgnoreSerialNumbers" /t REG_SZ /d "1" /f >/dev/null 2>&1 || true
+    _prepare_z_drive
 
     print_info "Wine no longer sees /mnt volumes (prevents disk space warnings)"
     return 0
@@ -754,13 +797,29 @@ mount_z() {
     local backup_file="$dosdevices_dir/.z_drive_backup"
 
     if [ -f "$backup_file" ]; then
-        ln -s "$(cat "$backup_file")" "$dosdevices_dir/z:"
+        local _z_target
+        _z_target=$(tr -d '\r\n' <"$backup_file")
+        case "$_z_target" in
+            *z-sandbox) _z_target="/" ;;
+        esac
+        ln -sfn "${_z_target:-/}" "$dosdevices_dir/z:"
         rm "$backup_file"
         print_success "Z: drive mounted"
+        if [ "${_z_target:-/}" = "/" ]; then
+            rm -f "$WINEPREFIX/pfx/.wg-z-drive-target" 2>/dev/null || true
+            printf 'root\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
+        else
+            printf '%s\n' "$_z_target" >"$WINEPREFIX/pfx/.wg-z-drive-target"
+            printf 'custom\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
+        fi
     else
-        ln -s "/" "$dosdevices_dir/z:"
+        ln -sfn "/" "$dosdevices_dir/z:"
         print_success "Z: drive mounted (default: /)"
+        rm -f "$WINEPREFIX/pfx/.wg-z-drive-target" 2>/dev/null || true
+        printf 'root\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
     fi
+    rm -f "$dosdevices_dir/z::" 2>/dev/null || true
+    ln -sfn "/dev/null" "$dosdevices_dir/z::" 2>/dev/null || true
 
     return 0
 }

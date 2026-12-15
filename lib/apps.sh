@@ -350,6 +350,7 @@ install_app() {
     export PROTON_LOG_DIR="$WINE_DIR"
     mkdir -p "$WINE_DIR/steam-root"
     mkdir -p "$WINEPREFIX"
+    _prepare_z_drive
     _map_external_drives
 
     # Pre-create dirs that installers expect to already exist (prevents DirectoryNotFoundException).
@@ -405,6 +406,9 @@ install_app() {
                    if (dxvk+0>0) printf "[note] %d DXVK/Proton diagnostic lines suppressed\n", dxvk
                }' \
         | tee "$install_log" || true
+
+    _prepare_z_drive
+    _map_external_drives
 
     if find_app_exe "$app_key" >/dev/null 2>&1; then
         print_success "$APP_NAME installed successfully"

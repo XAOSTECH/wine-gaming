@@ -140,13 +140,15 @@ export WINEDLLOVERRIDES="winemenubuilder.exe=d"
 export VKD3D_SHADER_VERBOSE=0
 
 # Source lib modules to get parse_app_config / find_app_exe / load_profile
-for _lib in config utils registry profile user_registry; do
+for _lib in config utils registry profile user_registry prefix; do
     # shellcheck source=/dev/null
     source "$SCRIPT_DIR/lib/${_lib}.sh"
 done
 unset _lib
 
 parse_app_config "$APP_KEY" || exit 1
+_prepare_z_drive
+_map_external_drives
 
 # Apply default + per-app profile (FPS cap, HUD, FSR, NVAPI, gamemode, …)
 # If WG_PROFILE_OVERRIDE was baked in by --profile, that named profile wins.
@@ -173,6 +175,7 @@ if [ -x "$PROTON_DIR/proton" ]; then
 else
     eval "${WG_LAUNCH_PREFIX}wine \"\$EXE_BIN\"" >"$LOG_FILE" 2>&1 &
 fi
+    ( _i=0; while [ ${_i} -lt 20 ]; do _prepare_z_drive; _map_external_drives; sleep 0.5; _i=$((_i+1)); done ) &
 LAUNCHER_EOF
 
     sed -i "s|%APP_KEY%|$app_key|g" "$launcher"
@@ -389,10 +392,34 @@ export PROTON_LOG=1 PROTON_LOG_DIR="${WINE_DIR}"
 export WINEDLLOVERRIDES="winemenubuilder.exe=d"
 export WINEESYNC="\${WINEESYNC:-1}" WINEFSYNC="\${WINEFSYNC:-1}"
 
-[ -d "\${_dd}" ] && rm -f "\${_dd}/z:" "\${_dd}/z::" 2>/dev/null || true
+_wg_prepare_z_drive() {
+    [ -d "\${_dd}" ] || return 0
+    local _mode_file="${WINEPREFIX}/pfx/.wg-z-drive-mode"
+    local _target_file="${WINEPREFIX}/pfx/.wg-z-drive-target"
+    local _mode="root"
+    [ -f "\${_mode_file}" ] && _mode=\$(tr -d '\r\n' <"\${_mode_file}")
+    case "\${_mode}" in
+        hidden | removed)
+            rm -f "\${_dd}/z:" "\${_dd}/z::" 2>/dev/null
+            return 0
+            ;;
+        custom)
+            local _target="/"
+            [ -f "\${_target_file}" ] && _target=\$(cat "\${_target_file}")
+            [ -d "\${_target}" ] || _target="/"
+            ln -sfn "\${_target}" "\${_dd}/z:" 2>/dev/null || true
+            ;;
+        root | *)
+            ln -sfn "/" "\${_dd}/z:" 2>/dev/null || true
+            ;;
+    esac
+    ln -sfn "/dev/null" "\${_dd}/z::" 2>/dev/null || true
+}
+
+_wg_prepare_z_drive
 cd "${launch_dir}" || exit 1
 "${PROTON_DIR}/proton" run "${launch_exe}" ${launch_args} >"${WINE_DIR}/${app_key}.log" 2>&1 &
-( _i=0; while [ \${_i} -lt 20 ]; do rm -f "\${_dd}/z:" "\${_dd}/z::" 2>/dev/null; sleep 0.5; _i=\$((\${_i}+1)); done ) &
+( _i=0; while [ \${_i} -lt 20 ]; do _wg_prepare_z_drive; sleep 0.5; _i=\$((\${_i}+1)); done ) &
 LAUNCHER_EOF
     chmod +x "$launcher"
 

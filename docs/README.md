@@ -107,12 +107,15 @@ wig list
 
 ### Z: Drive Management (Disk Space Fixes)
 ```bash
+./setup mount-z                     # Restore Z: → host root, or the previous custom target
 ./setup unmount-z                   # Hide Z: drive (fixes EA Desktop disk space warnings)
-./setup mount-z                     # Restore Z: drive
 ./setup suppress-z-warnings         # Mute Z: drive error logs
 ./setup fix-z-drive                 # Permanently remove Z: drive
 ./setup configure-drives D /path    # Create custom drive letter (e.g., D: → /mnt/DATA-NVME)
+./setup configure-drives Z /path    # Map Z: to a specific host path
 ```
+
+Z: maps to the host root by default. Launchers and Proton/GOG desktop wrappers preserve this mapping instead of replacing Z: with an inert sandbox. Use `fix-z-drive` or `unmount-z` only when Z: should remain hidden.
 
 ### App Management
 ```bash
@@ -343,6 +346,9 @@ export WINETRICKS_DOWNLOADER=wget
 # Map /mnt/DATA-NVME as D: drive
 ./setup configure-drives D /mnt/DATA-NVME
 
+# Map Z: to a specific host directory
+./setup configure-drives Z /path/to/host-directory
+
 # List current mappings
 ls -la ~/.wine-gaming/prefix/pfx/dosdevices/
 ```
@@ -372,7 +378,7 @@ Want to add another launcher?
 
 ## Issues & Limitations
 
-- ⚠️ **Wine drive letters in file dialogues**: Custom drive letters (D:, E:) don't always show in Proton app dialogues; Z: at "/" is Wine standard behaviour
+- ⚠️ **Wine drive letters in file dialogues**: Some Proton application dialogues may not refresh newly configured letters immediately; Z: is the host-root mapping and remains available across launchers
 - ⚠️ **Z: drive warnings**: "Read access denied" errors are harmless; use `suppress-z-warnings` to mute
 - ⚠️ **EA Desktop icon**: The installer's `.ico` contains a corrupt frame that icotool refuses; falls back to raw `.ico` — gdk-pixbuf renders it from the first valid frame (may appear small)
 - ✅ **GPU acceleration**: Tested on NVIDIA RTX 2060+ (DXVK v2.4.1)
