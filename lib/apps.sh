@@ -470,8 +470,7 @@ uninstall_app() {
         fi
     done
 
-    # Resolve the executable before removing registry paths. This also catches
-    # launchers installed somewhere outside the registry's primary location.
+    # Resolve the executable before removing registry paths. This also catches launchers installed somewhere outside the registry's primary location.
     if [ -n "$exe_path" ] && [ -f "$exe_path" ]; then
         local exe_dir
         exe_dir=$(dirname "$exe_path")
@@ -493,8 +492,7 @@ uninstall_app() {
     return 0
 }
 
-# Reinstall one launcher without recreating the whole prefix. Launcher login
-# and profile data are stashed first and restored even if reinstallation fails.
+# Reinstall one launcher without recreating the whole prefix. Launcher login and profile data are stashed first and restored even if reinstallation fails.
 # Usage: reset_app "app-key"
 reset_app() {
     local app_key="$1"
