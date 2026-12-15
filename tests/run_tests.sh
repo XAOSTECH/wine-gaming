@@ -2,17 +2,10 @@
 set -euo pipefail
 
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FAILED=0
 
-for test_file in "$TEST_DIR"/*.test.sh; do
-    [ -f "$test_file" ] || continue
-    echo "Running $(basename "$test_file")"
-    if bash "$test_file"; then
-        echo "  PASS"
-    else
-        echo "  FAIL"
-        FAILED=$((FAILED + 1))
-    fi
-done
+if ! command -v bats >/dev/null 2>&1; then
+    echo "Bats is required to run the test suite. Install it with: sudo apt-get install bats" >&2
+    exit 127
+fi
 
-[ "$FAILED" -eq 0 ] || exit 1
+exec bats --tap "$TEST_DIR"/*.bats
