@@ -66,3 +66,30 @@ teardown() {
     run apply_graphics_preset unknown gog-galaxy
     [ "$status" -eq 1 ]
 }
+
+@test "init creates one balanced default graphics profile without overwriting it" {
+    ensure_default_graphics_profile
+
+    local file="$PROFILE_DIR/default.conf"
+    [ -f "$file" ]
+    grep -Fx 'DXVK_FRAME_RATE=0' "$file"
+    grep -Fx 'VKD3D_FRAME_RATE=0' "$file"
+    grep -Fx '__GL_SHADER_DISK_CACHE=1' "$file"
+    grep -Fx 'WINEESYNC=1' "$file"
+    grep -Fx 'WINEFSYNC=1' "$file"
+
+    printf '%s\n' 'DXVK_FRAME_RATE=144' >>"$file"
+    ensure_default_graphics_profile
+    grep -Fx 'DXVK_FRAME_RATE=144' "$file"
+}
+
+@test "default profile and per-app profile merge at launch" {
+    ensure_default_graphics_profile
+
+    set_profile_value gog-galaxy 'DXVK_FRAME_RATE=144' 'VKD3D_FRAME_RATE=120'
+    load_profile gog-galaxy
+
+    [ "$DXVK_FRAME_RATE" = "144" ]
+    [ "$VKD3D_FRAME_RATE" = "120" ]
+    [ "$__GL_SHADER_DISK_CACHE" = "1" ]
+}

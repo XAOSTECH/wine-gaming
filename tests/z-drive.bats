@@ -119,6 +119,29 @@ assert_absent() {
     assert_absent "$WINEPREFIX/pfx/dosdevices/g::"
 }
 
+@test "full setup prefix state stashes custom drives and Z mode" {
+    mkdir -p "$TEST_ROOT/Games" "$WINEPREFIX/pfx"
+    printf 'g|%s\n' "$TEST_ROOT/Games" >"$WINEPREFIX/pfx/.wg-drive-mappings"
+    printf 'custom\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
+    printf '%s\n' "$TEST_ROOT/Games" >"$WINEPREFIX/pfx/.wg-z-drive-target"
+
+    _stash_prefix_state
+
+    rm -f \
+        "$WINEPREFIX/pfx/.wg-drive-mappings" \
+        "$WINEPREFIX/pfx/.wg-z-drive-mode" \
+        "$WINEPREFIX/pfx/.wg-z-drive-target"
+
+    _unstash_prefix_state
+
+    [ -f "$WINEPREFIX/pfx/.wg-drive-mappings" ]
+    [ -f "$WINEPREFIX/pfx/.wg-z-drive-mode" ]
+    [ -f "$WINEPREFIX/pfx/.wg-z-drive-target" ]
+    grep -F "g|$TEST_ROOT/Games" "$WINEPREFIX/pfx/.wg-drive-mappings"
+    grep -Fx 'custom' "$WINEPREFIX/pfx/.wg-z-drive-mode"
+    grep -Fx "$TEST_ROOT/Games" "$WINEPREFIX/pfx/.wg-z-drive-target"
+}
+
 @test "external launcher wrapper restores host root Z mapping" {
     source "$PROJECT_ROOT/lib/config.sh"
     source "$PROJECT_ROOT/lib/registry.sh"
