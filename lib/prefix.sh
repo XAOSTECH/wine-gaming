@@ -193,8 +193,7 @@ prefix_info() {
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 }
 
-# Diagnose DXVK, VKD3D-Proton, Vulkan and NVIDIA/AMD GPU support without
-# changing profiles or prefix state.
+# Diagnose DXVK, VKD3D-Proton, Vulkan and NVIDIA/AMD GPU support without changing profiles or prefix state.
 diagnose_graphics() {
     local app_key="${1:-}"
 

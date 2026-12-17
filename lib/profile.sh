@@ -97,9 +97,7 @@ _profile_path() {
     echo "$PROFILE_DIR/${1:-default}.conf"
 }
 
-# Create one conservative, hardware-neutral graphics profile when no profile
-# exists. Presets remain opt-in; normal launches get a working balanced default
-# without making the user choose or overwriting an existing profile.
+# Create one conservative, hardware-neutral graphics profile when no profile exists. Presets remain opt-in; normal launches get a working balanced default without making the user choose or overwriting an existing profile.
 ensure_default_graphics_profile() {
     local file
     file=$(_profile_path "default")
