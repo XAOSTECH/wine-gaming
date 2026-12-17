@@ -119,27 +119,24 @@ assert_absent() {
     assert_absent "$WINEPREFIX/pfx/dosdevices/g::"
 }
 
-@test "full setup prefix state stashes custom drives and Z mode" {
+@test "pfx reset clears custom drives and Z mode" {
     mkdir -p "$TEST_ROOT/Games" "$WINEPREFIX/pfx"
     printf 'g|%s\n' "$TEST_ROOT/Games" >"$WINEPREFIX/pfx/.wg-drive-mappings"
     printf 'custom\n' >"$WINEPREFIX/pfx/.wg-z-drive-mode"
     printf '%s\n' "$TEST_ROOT/Games" >"$WINEPREFIX/pfx/.wg-z-drive-target"
+    ln -sfn "$TEST_ROOT/Games" "$WINEPREFIX/pfx/dosdevices/g:"
+    ln -sfn "$TEST_ROOT/Games" "$WINEPREFIX/pfx/dosdevices/z:"
 
-    _stash_prefix_state
+    _parse_pfx_flag --pfx
+    [ "$WG_PFX_RESET" -eq 1 ]
 
-    rm -f \
-        "$WINEPREFIX/pfx/.wg-drive-mappings" \
-        "$WINEPREFIX/pfx/.wg-z-drive-mode" \
-        "$WINEPREFIX/pfx/.wg-z-drive-target"
+    _clear_prefix_state
 
-    _unstash_prefix_state
-
-    [ -f "$WINEPREFIX/pfx/.wg-drive-mappings" ]
-    [ -f "$WINEPREFIX/pfx/.wg-z-drive-mode" ]
-    [ -f "$WINEPREFIX/pfx/.wg-z-drive-target" ]
-    grep -F "g|$TEST_ROOT/Games" "$WINEPREFIX/pfx/.wg-drive-mappings"
-    grep -Fx 'custom' "$WINEPREFIX/pfx/.wg-z-drive-mode"
-    grep -Fx "$TEST_ROOT/Games" "$WINEPREFIX/pfx/.wg-z-drive-target"
+    assert_absent "$WINEPREFIX/pfx/.wg-drive-mappings"
+    assert_absent "$WINEPREFIX/pfx/.wg-z-drive-mode"
+    assert_absent "$WINEPREFIX/pfx/.wg-z-drive-target"
+    assert_absent "$WINEPREFIX/pfx/dosdevices/g:"
+    assert_symlink "$WINEPREFIX/pfx/dosdevices/z:" "/"
 }
 
 @test "external launcher wrapper restores host root Z mapping" {
