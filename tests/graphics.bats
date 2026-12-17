@@ -26,14 +26,12 @@ teardown() {
     local file="$PROFILE_DIR/gog-galaxy.conf"
     [ -f "$file" ]
     grep -Fx 'VKD3D_FRAME_RATE=0' "$file"
-    grep -Fx 'VKD3D_CONFIG=dxr11' "$file"
     grep -Fx 'DXVK_ENABLE_NVAPI=1' "$file"
     grep -Fx 'PROTON_ENABLE_NVAPI=1' "$file"
     grep -Fx 'PROTON_USE_NTSYNC=1' "$file"
 
     load_profile gog-galaxy
     [ "$VKD3D_FRAME_RATE" = "0" ]
-    [ "$VKD3D_CONFIG" = "dxr11" ]
     [ "$PROTON_USE_NTSYNC" = "1" ]
 }
 

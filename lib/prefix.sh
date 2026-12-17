@@ -477,6 +477,7 @@ init() {
     WINEPREFIX="$_wcfg_pfx" "$_wcfg_wine" reg add "HKEY_CURRENT_USER\Software\Wine\Direct3D" /v "CSMT" /t REG_SZ /d "enabled" /f >/dev/null 2>&1 || true
 
     print_success "Wine prefix initialised"
+    declare -F ensure_default_graphics_profile >/dev/null 2>&1 && ensure_default_graphics_profile
     _prepare_z_drive
     _prepare_drive_mappings
     _map_external_drives
@@ -508,9 +509,11 @@ full_setup() {
 
     # Stash launcher data before purge removes the prefix.
     local _had_data=0
+    local _had_prefix_state=0
     if [ -d "$WINEPREFIX/pfx/drive_c" ]; then
         print_info "Preserving launcher data before purge (instant move — no compression)..."
         _stash_launcher_data && _had_data=1 || true
+        _stash_prefix_state && _had_prefix_state=1 || true
     fi
 
     purge # removes prefix AND existing GE-Proton installation
@@ -529,6 +532,10 @@ full_setup() {
         "$PROTON_DIR/proton" run cmd.exe /c exit >/dev/null 2>&1 || true
 
     WIG_BULK=1 init "$@" # winetricks verbs run here — prefix now exists
+    if [ "$_had_prefix_state" -eq 1 ]; then
+        print_info "Restoring Wine drive and Z: state..."
+        _unstash_prefix_state || true
+    fi
     backup
 
     print_info "Installing all registered launchers..."
@@ -562,6 +569,7 @@ full_setup() {
 # Quick setup: re-run dependencies non-destructively, install any missing launchers.
 quick_setup() {
     print_info "Running quick setup..."
+    ensure_default_graphics_profile
 
     if [ ! -d "$WINEPREFIX" ]; then
         print_warning "Wine prefix not found, running full setup instead"
@@ -657,6 +665,55 @@ _unstash_launcher_data() {
     cp -rT "$_stash" "$_pc" 2>/dev/null && rm -rf "$_stash" \
         && print_success "Launcher data restored from stash" \
         || print_warning "Stash restore had errors — data kept at $_stash"
+}
+
+# Preserve prefix-level Wine state that does not belong to launcher login data:
+# custom drive mappings and Z: mode/target. This state survives purge + reinstall.
+_stash_prefix_state() {
+    local _pfx="$WINEPREFIX/pfx"
+    [ -d "$_pfx" ] || return 1
+
+    local _state="$WINE_DIR/.prefix-state-stash"
+    rm -rf "$_state" && mkdir -p "$_state"
+    local _count=0 _file
+
+    for _file in \
+        "$_pfx/.wg-drive-mappings" \
+        "$_pfx/.wg-z-drive-mode" \
+        "$_pfx/.wg-z-drive-target" \
+        "$_pfx/dosdevices/.z_drive_backup"; do
+        [ -f "$_file" ] || continue
+        cp -f "$_file" "$_state/$(basename "$_file")" && _count=$((_count + 1))
+    done
+
+    [ "$_count" -eq 0 ] && {
+        rm -rf "$_state"
+        return 1
+    }
+    return 0
+}
+
+_unstash_prefix_state() {
+    local _state="$WINE_DIR/.prefix-state-stash"
+    [ -d "$_state" ] || return 0
+    local _pfx="$WINEPREFIX/pfx"
+    mkdir -p "$_pfx/dosdevices"
+
+    local _file
+    for _file in \
+        .wg-drive-mappings \
+        .wg-z-drive-mode \
+        .wg-z-drive-target; do
+        [ -f "$_state/$_file" ] && cp -f "$_state/$_file" "$_pfx/$_file"
+    done
+
+    [ -f "$_state/.z_drive_backup" ] \
+        && cp -f "$_state/.z_drive_backup" "$_pfx/dosdevices/.z_drive_backup"
+
+    rm -rf "$_state"
+    declare -F ensure_default_graphics_profile >/dev/null 2>&1 && ensure_default_graphics_profile
+    declare -F _prepare_z_drive >/dev/null 2>&1 && _prepare_z_drive
+    declare -F _prepare_drive_mappings >/dev/null 2>&1 && _prepare_drive_mappings
 }
 
 # Keep Z: pointing to the host root by default. Prefixes previously sandboxed Z:

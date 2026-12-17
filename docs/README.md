@@ -131,6 +131,10 @@ Z: maps to the host root by default. Launchers and Proton/GOG desktop wrappers p
 ./setup prefix-info                 # Show exact prefix/env values used by this toolset
 ```
 
+`wig init` and `wig quick` are non-destructive: they keep the existing prefix and profiles.
+
+`wig full` purges the Wine prefix and Proton installation, but stashes launcher login/data directories and prefix-level drive/Z: state before purge. Profiles in `~/.config/wine-gaming/profiles` and user app registrations remain outside the prefix and are not replaced.
+
 ### Desktop Shortcuts
 ```bash
 ./setup install-shortcut <app-key>  # Create .desktop file (auto-extracts icon from .exe)
@@ -326,7 +330,7 @@ See `init()` function for full library list.
 ## Performance Tuning
 
 ### DirectX 12 and High-End Graphics
-GE-Proton includes DXVK and VKD3D-Proton for DirectX 11 and DirectX 12 workloads. Apply an opt-in graphics preset per launcher or globally:
+GE-Proton includes DXVK and VKD3D-Proton for DirectX 11 and DirectX 12 workloads. wine-gaming creates one balanced default profile automatically, so normal launches do not require a graphics preset choice. Presets are advanced, per-launcher overrides:
 ```bash
 wig profile preset dx12 gog-galaxy
 wig profile preset nvidia gog-galaxy

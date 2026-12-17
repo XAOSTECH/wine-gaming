@@ -97,6 +97,26 @@ _profile_path() {
     echo "$PROFILE_DIR/${1:-default}.conf"
 }
 
+# Create one conservative, hardware-neutral graphics profile when no profile
+# exists. Presets remain opt-in; normal launches get a working balanced default
+# without making the user choose or overwriting an existing profile.
+ensure_default_graphics_profile() {
+    local file
+    file=$(_profile_path "default")
+    [ -f "$file" ] && return 0
+
+    cat >"$file" <<'PROFILE_EOF'
+DXVK_FRAME_RATE=0
+VKD3D_FRAME_RATE=0
+VKD3D_DEBUG=warn
+__GL_SHADER_DISK_CACHE=1
+__GL_THREADED_OPTIMIZATION=1
+PROTON_USE_NTSYNC=1
+WINEESYNC=1
+WINEFSYNC=1
+PROFILE_EOF
+}
+
 # Load default + per-app profile into the current shell environment.
 # Special handling: GAMEMODE/MANGOHUD become wrapper hints exported as
 # WG_LAUNCH_PREFIX so the caller can prepend `gamemoderun mangohud …`.
@@ -280,7 +300,6 @@ apply_graphics_preset() {
         dx12)
             pairs+=(
                 "VKD3D_FRAME_RATE=0"
-                "VKD3D_CONFIG=dxr11"
                 "VKD3D_DEBUG=warn"
                 "DXVK_ENABLE_NVAPI=1"
                 "PROTON_ENABLE_NVAPI=1"
@@ -493,3 +512,5 @@ PROFILE_HELP
             ;;
     esac
 }
+
+ensure_default_graphics_profile
