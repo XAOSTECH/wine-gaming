@@ -97,9 +97,13 @@ wig list
 ### Wine Prefix Management
 ```bash
 ./setup purge                       # Delete prefix, start fresh
+./setup purge --pfx                 # Delete prefix and clear custom drive/Z state
 ./setup init                        # Initialise with dependencies
-./setup full                        # Complete setup: purge + init + install-all
+./setup init --pfx                  # Keep prefix, clear custom drive/Z state
+./setup full                        # Purge prefix, restore launcher data, then reinstall launchers
+./setup full --pfx                  # Full regen and explicitly clear prefix drive/Z state
 ./setup quick                       # Quick: reinit deps + install remaining apps
+./setup quick --pfx                 # Run full prefix regen instead
 ./setup backup                      # Backup DLLs and packages
 ./setup restore                     # Restore from backup
 ./setup install-proton              # Install Proton-GE
@@ -133,7 +137,9 @@ Z: maps to the host root by default. Launchers and Proton/GOG desktop wrappers p
 
 `wig init` and `wig quick` are non-destructive: they keep the existing prefix and profiles.
 
-`wig full` purges the Wine prefix and Proton installation, but stashes launcher login/data directories and prefix-level drive/Z: state before purge. Profiles in `~/.config/wine-gaming/profiles` and user app registrations remain outside the prefix and are not replaced.
+`wig full` purges the Wine prefix and Proton installation, restores launcher login/data directories, and reinstalls launchers. Prefix-level custom drive and Z: state is erased.
+
+Use `wig full --pfx` or `wig quick --pfx` when a prefix-regeneration troubleshooting pass should explicitly clear drive/Z: state. `--pfx` does not affect launcher login/data stashes or XDG profiles.
 
 ### Desktop Shortcuts
 ```bash

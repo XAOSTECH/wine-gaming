@@ -11,7 +11,8 @@
 - preserve Z: host-root access instead of replacing it with an inert sandbox across launches
 - add reset command with GOG alternate executable detection and launcher-data restoration
 - add DX12/VKD3D graphics presets, NVIDIA adaptive-sync options and graphics diagnostics
-- add a balanced default graphics profile and preserve prefix drive/Z state across full setup
+- add a balanced default graphics profile and preserve launcher data across full setup
+- restore full setup to purge prefix state; add --pfx for explicit drive/Z reset flows
 - fix custom D:/G: drive names and preserve mappings without null-volume device links
 
 ### Changed

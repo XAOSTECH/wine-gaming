@@ -28,13 +28,12 @@ USAGE:
   ./setup <command> [options]
 
 WINE PREFIX MANAGEMENT:
-  purge                        Delete Wine prefix and start fresh
+  purge [--pfx]                Delete Wine prefix and optionally erase prefix drive/Z state
   backup                       Backup essential DLLs and packages
   restore                      Restore from backup
-  init [--reinstall]           Initialize Wine prefix with dependencies
-  init --reinstall             Force reinstall Wine apt packages (fixes broken wine)
-  full [--reinstall]           Complete setup: purge + init + install all
-  quick [--reinstall]          Reinit deps + install any missing launchers
+  init [--reinstall] [--pfx]   Initialize; --pfx clears drive/Z state without changing the prefix
+  full [--reinstall] [--pfx]   Complete setup: purge + init + install all; --pfx erases prefix drive/Z state
+  quick [--reinstall] [--pfx]  Reinit deps; --pfx runs full prefix regen
   kill                         Kill all Wine/Proton/wineserver processes for this prefix
   backup-data                  Back up all launcher profile/login data (GOG, Epic, EA, Ubisoft…)
   restore-data [name]          Restore launcher data from a backup (default: most recent)
@@ -139,7 +138,7 @@ main() {
 
     case "$command" in
         # Prefix management
-        purge)               purge ;;
+        purge)               shift; purge "$@" ;;
         backup)              backup ;;
         restore)             restore ;;
         init)                shift; init "$@" ;;

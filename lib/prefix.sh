@@ -264,6 +264,11 @@ diagnose_graphics() {
 
 # Wipe the Wine prefix entirely.
 purge() {
+    _parse_pfx_flag "$@"
+    if [ "$WG_PFX_RESET" -eq 1 ]; then
+        print_info "Purging prefix-level drive and Z: state (--pfx)..."
+        _clear_prefix_state
+    fi
     print_warning "Purging Wine prefix at $WINEPREFIX..."
     if [ -d "$WINEPREFIX" ]; then
         rm -rf "$WINEPREFIX"
@@ -427,6 +432,14 @@ restore_launcher_data() {
 
 # Initialise a fresh Wine prefix with all required dependencies.
 init() {
+    local _pfx_reset=0
+    local arg
+    for arg in "$@"; do
+        case "$arg" in
+            --pfx) _pfx_reset=1 ;;
+        esac
+    done
+
     if [ -d "${WINEPREFIX:-}/pfx/drive_c" ]; then
         print_info "Prefix already exists at $WINEPREFIX — re-running dependencies non-destructively"
         print_info "(Use './setup full' to start completely fresh)"
@@ -478,6 +491,10 @@ init() {
 
     print_success "Wine prefix initialised"
     declare -F ensure_default_graphics_profile >/dev/null 2>&1 && ensure_default_graphics_profile
+    if [ "$_pfx_reset" -eq 1 ]; then
+        print_info "Clearing prefix-level drive and Z: state (--pfx)..."
+        _clear_prefix_state
+    fi
     _prepare_z_drive
     _prepare_drive_mappings
     _map_external_drives
@@ -506,17 +523,21 @@ _install_with_fallback() {
 # Full setup: purge → fresh Proton → pre-build prefix → init (verbs) → install all launchers.
 full_setup() {
     print_info "Running full setup..."
+    _parse_pfx_flag "$@"
 
     # Stash launcher data before purge removes the prefix.
     local _had_data=0
-    local _had_prefix_state=0
     if [ -d "$WINEPREFIX/pfx/drive_c" ]; then
         print_info "Preserving launcher data before purge (instant move — no compression)..."
         _stash_launcher_data && _had_data=1 || true
-        _stash_prefix_state && _had_prefix_state=1 || true
+    fi
+    if [ "$WG_PFX_RESET" -eq 1 ]; then
+        print_info "Erasing prefix-level drive and Z: state (--pfx)..."
+        _clear_prefix_state
     fi
 
     purge # removes prefix AND existing GE-Proton installation
+    rm -rf "$WINE_DIR/.prefix-state-stash" 2>/dev/null || true
 
     # Always install latest GE-Proton after a full purge.
     install_proton latest || {
@@ -532,10 +553,6 @@ full_setup() {
         "$PROTON_DIR/proton" run cmd.exe /c exit >/dev/null 2>&1 || true
 
     WIG_BULK=1 init "$@" # winetricks verbs run here — prefix now exists
-    if [ "$_had_prefix_state" -eq 1 ]; then
-        print_info "Restoring Wine drive and Z: state..."
-        _unstash_prefix_state || true
-    fi
     backup
 
     print_info "Installing all registered launchers..."
@@ -569,6 +586,12 @@ full_setup() {
 # Quick setup: re-run dependencies non-destructively, install any missing launchers.
 quick_setup() {
     print_info "Running quick setup..."
+    _parse_pfx_flag "$@"
+    if [ "$WG_PFX_RESET" -eq 1 ]; then
+        print_info "Quick setup --pfx requested; running a full prefix regen..."
+        full_setup --pfx
+        return $?
+    fi
     ensure_default_graphics_profile
 
     if [ ! -d "$WINEPREFIX" ]; then
@@ -667,53 +690,39 @@ _unstash_launcher_data() {
         || print_warning "Stash restore had errors — data kept at $_stash"
 }
 
-# Preserve prefix-level Wine state that does not belong to launcher login data:
-# custom drive mappings and Z: mode/target. This state survives purge + reinstall.
-_stash_prefix_state() {
+# Parse setup-level --pfx prefix-state reset.
+# WG_PFX_RESET=1 means the caller explicitly wants drive/Z state erased.
+_parse_pfx_flag() {
+    WG_PFX_RESET=0
+    local arg
+    for arg in "$@"; do
+        case "$arg" in
+            --pfx) WG_PFX_RESET=1 ;;
+        esac
+    done
+}
+
+# Remove only prefix-level custom drive and Z: state. Launcher login/data,
+# XDG profiles and user app registrations are intentionally not touched.
+_clear_prefix_state() {
     local _pfx="$WINEPREFIX/pfx"
-    [ -d "$_pfx" ] || return 1
+    rm -rf "$WINE_DIR/.prefix-state-stash" 2>/dev/null || true
+    [ -d "$_pfx" ] || return 0
 
-    local _state="$WINE_DIR/.prefix-state-stash"
-    rm -rf "$_state" && mkdir -p "$_state"
-    local _count=0 _file
-
-    for _file in \
+    rm -f \
         "$_pfx/.wg-drive-mappings" \
         "$_pfx/.wg-z-drive-mode" \
         "$_pfx/.wg-z-drive-target" \
-        "$_pfx/dosdevices/.z_drive_backup"; do
-        [ -f "$_file" ] || continue
-        cp -f "$_file" "$_state/$(basename "$_file")" && _count=$((_count + 1))
+        "$_pfx/dosdevices/.z_drive_backup" 2>/dev/null || true
+
+    local _dd="$_pfx/dosdevices"
+    [ -d "$_dd" ] || return 0
+    local _letter
+    for _letter in d e f g h i j k l m n o p q r s t u v w x y; do
+        rm -f "$_dd/${_letter}:" "$_dd/${_letter^^}:" "$_dd/${_letter}::" "$_dd/${_letter^^}::" 2>/dev/null || true
     done
-
-    [ "$_count" -eq 0 ] && {
-        rm -rf "$_state"
-        return 1
-    }
-    return 0
-}
-
-_unstash_prefix_state() {
-    local _state="$WINE_DIR/.prefix-state-stash"
-    [ -d "$_state" ] || return 0
-    local _pfx="$WINEPREFIX/pfx"
-    mkdir -p "$_pfx/dosdevices"
-
-    local _file
-    for _file in \
-        .wg-drive-mappings \
-        .wg-z-drive-mode \
-        .wg-z-drive-target; do
-        [ -f "$_state/$_file" ] && cp -f "$_state/$_file" "$_pfx/$_file"
-    done
-
-    [ -f "$_state/.z_drive_backup" ] \
-        && cp -f "$_state/.z_drive_backup" "$_pfx/dosdevices/.z_drive_backup"
-
-    rm -rf "$_state"
-    declare -F ensure_default_graphics_profile >/dev/null 2>&1 && ensure_default_graphics_profile
-    declare -F _prepare_z_drive >/dev/null 2>&1 && _prepare_z_drive
-    declare -F _prepare_drive_mappings >/dev/null 2>&1 && _prepare_drive_mappings
+    rm -f "$_dd/z:" "$_dd/z::" 2>/dev/null || true
+    ln -sfn / "$_dd/z:"
 }
 
 # Keep Z: pointing to the host root by default. Prefixes previously sandboxed Z:
