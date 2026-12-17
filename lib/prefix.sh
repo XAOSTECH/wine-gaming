@@ -193,6 +193,75 @@ prefix_info() {
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 }
 
+# Diagnose DXVK, VKD3D-Proton, Vulkan and NVIDIA/AMD GPU support without
+# changing profiles or prefix state.
+diagnose_graphics() {
+    local app_key="${1:-}"
+
+    print_info "Graphics runtime diagnostics:"
+
+    if [ -d "/sys/class/drm" ]; then
+        for vendor_file in /sys/class/drm/card*/device/vendor; do
+            [ -f "$vendor_file" ] || continue
+            local vendor
+            vendor=$(tr -d ' \n' <"$vendor_file")
+            case "$vendor" in
+                0x10de) echo "  GPU vendor: NVIDIA" ;;
+                0x1002) echo "  GPU vendor: AMD" ;;
+                0x8086) echo "  GPU vendor: Intel" ;;
+                *) echo "  GPU vendor: $vendor" ;;
+            esac
+        done
+    fi
+
+    if [ -d /dev/dri ] && compgen -G "/dev/dri/renderD*" >/dev/null; then
+        echo "  DRI render nodes: $(printf '%s ' /dev/dri/renderD*)"
+        echo ""
+    else
+        print_warning "No DRI render node found"
+    fi
+
+    if command -v vulkaninfo >/dev/null 2>&1; then
+        echo "  Vulkan: vulkaninfo available"
+        vulkaninfo --summary 2>/dev/null \
+            | grep -E '^(deviceName|apiVersion|driverInfo|driverName)' \
+            | sed 's/^/    /' || true
+    else
+        print_warning "vulkaninfo unavailable; run: sudo apt-get install vulkan-tools"
+    fi
+
+    local _dxvk=0 _vkd3d=0
+    local _dll
+    for _dll in \
+        "$PROTON_DIR/files/lib64/wine/dxvk/d3d11.dll" \
+        "$PROTON_DIR/files/lib/wine/dxvk/d3d11.dll"; do
+        [ -f "$_dll" ] && _dxvk=1
+    done
+    for _dll in \
+        "$PROTON_DIR/files/lib64/wine/vkd3d-proton/d3d12.dll" \
+        "$PROTON_DIR/files/lib/wine/vkd3d-proton/d3d12.dll"; do
+        [ -f "$_dll" ] && _vkd3d=1
+    done
+
+    [ "$_dxvk" -eq 1 ] \
+        && echo "  DXVK runtime: available" \
+        || print_warning "DXVK runtime not found in installed GE-Proton"
+    [ "$_vkd3d" -eq 1 ] \
+        && echo "  VKD3D-Proton DirectX 12 runtime: available" \
+        || print_warning "VKD3D-Proton runtime not found in installed GE-Proton"
+
+    if [ -e /dev/ntsync ] || [ -d /sys/module/ntsync ]; then
+        echo "  NTSync: available"
+    else
+        echo "  NTSync: unavailable"
+    fi
+
+    if [ -n "$app_key" ] && declare -F show_profile >/dev/null 2>&1; then
+        echo ""
+        show_profile "$app_key"
+    fi
+}
+
 # Wipe the Wine prefix entirely.
 purge() {
     print_warning "Purging Wine prefix at $WINEPREFIX..."
@@ -371,7 +440,7 @@ init() {
     # mangohud:    in-game perf overlay (FPS, frametime, GPU/CPU); also enforces fps_limit.
     print_info "Installing system dependencies (apt)..."
     if command -v apt-get &>/dev/null; then
-        sudo apt-get install -y icoutils gamemode mangohud winetricks gcc-mingw-w64 2>&1 \
+        sudo apt-get install -y icoutils gamemode mangohud winetricks gcc-mingw-w64 vulkan-tools 2>&1 \
             | grep -v "^Reading\|^Building\|^(Reading\|^Selecting\|^Setting\|^Preparing" || true
     else
         print_warning "apt-get not available — skipping system package install"

@@ -129,6 +129,7 @@ Available actions:
   • Unmount Z:        → Hide /mnt (fix disk space)
   • Mount Z:          → Restore /mnt
   • Suppress Warnings → Mute Z: errors
+  • Diagnose Graphics → Check Vulkan, DXVK, VKD3D and NTSync
 
 Tips:
   • Long operations may take several minutes

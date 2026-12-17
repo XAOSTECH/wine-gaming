@@ -325,6 +325,30 @@ See `init()` function for full library list.
 
 ## Performance Tuning
 
+### DirectX 12 and High-End Graphics
+GE-Proton includes DXVK and VKD3D-Proton for DirectX 11 and DirectX 12 workloads. Apply an opt-in graphics preset per launcher or globally:
+```bash
+wig profile preset dx12 gog-galaxy
+wig profile preset nvidia gog-galaxy
+wig profile preset balanced gog-galaxy
+wig profile preset fsr4 gog-galaxy
+
+wig profile show gog-galaxy
+```
+
+Available presets:
+- `dx12` - enable VKD3D-Proton DXR-aware settings, NVAPI, shader cache and NTSync where supported
+- `nvidia` - enable NVAPI, NVIDIA adaptive-sync and low pre-rendered-frame settings
+- `balanced` - keep frame shaders cached with a conservative DirectX 11/12 configuration
+- `fsr4` - enable supported GE-Proton FSR4 upgrade and quality settings
+
+Presets only write profile values. Unsupported features remain ignored by the game or Proton rather than being forced at installer level.
+
+Check the installed graphics stack:
+```bash
+./setup diagnose-graphics gog-galaxy
+```
+
 ### GPU Optimisation (for launchers with embedded browsers)
 Edit `launch_app()` function to adjust:
 ```bash

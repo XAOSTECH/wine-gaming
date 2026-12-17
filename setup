@@ -47,6 +47,7 @@ WINE PREFIX MANAGEMENT:
   mount-z                      Restore Z: drive to / or its previous target
   suppress-z-warnings          Suppress Z: drive log warnings
   configure-drives [D|Z] [/path] Configure Wine drive mappings
+  diagnose-graphics [app-key]  Report GPU, Vulkan, DXVK, VKD3D and NTSync support
 
 APP MANAGEMENT:
   list                         Show all launchers and install status
@@ -83,6 +84,7 @@ PROFILE MANAGEMENT (per-app Proton/DXVK tuning):
   profile unset [app] KEY …    Remove keys
   profile edit  [app-key]      Open raw profile file in $EDITOR
   profile reset [app-key]      Delete the profile file
+  profile preset <preset> [app] Apply dx12, nvidia, balanced or fsr4 graphics settings
 
 ALIAS MANAGEMENT:
   install-aliases              Write wig-* aliases → ~/.bashrc (run once)
@@ -104,6 +106,7 @@ EXAMPLES:
   ./setup install gog-galaxy
   ./setup reset gog-galaxy
   ./setup launch gog-galaxy
+  ./setup diagnose-graphics gog-galaxy
   ./setup launch-exe /path/to/Game.exe
   ./setup install-shortcut '/home/user/Games/GOG Galaxy/Cyberpunk 2077/REDprelauncher.exe'
   ./setup install-aliases          # then: source ~/.bashrc
@@ -154,6 +157,7 @@ main() {
         mount-z)             mount_z ;;
         suppress-z-warnings) suppress_z_warnings ;;
         configure-drives)    configure_wine_drives "$2" "$3" ;;
+        diagnose-graphics)   diagnose_graphics "$2" ;;
 
         # App management
         list)                list_apps ;;

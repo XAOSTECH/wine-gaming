@@ -10,6 +10,7 @@
 - quote canonical launcher keys so formatting tools keep hyphens intact
 - preserve Z: host-root access instead of replacing it with an inert sandbox across launches
 - add reset command with GOG alternate executable detection and launcher-data restoration
+- add DX12/VKD3D graphics presets, NVIDIA adaptive-sync options and graphics diagnostics
 - fix custom D:/G: drive names and preserve mappings without null-volume device links
 
 ### Changed

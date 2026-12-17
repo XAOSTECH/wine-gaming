@@ -41,6 +41,7 @@ Then open: **http://localhost:3000**
   - Launch EA Desktop
 - **Z: Drive Management** - Control /mnt visibility:
   - Unmount Z: (hide /mnt, fixes EA Desktop disk warnings)
+- **Diagnose Graphics** - Report Vulkan, DXVK, VKD3D and NTSync support
   - Mount Z: (restore /mnt access)
   - Suppress Warnings (mute Z: error logs)
 

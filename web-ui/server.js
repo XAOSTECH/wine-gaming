@@ -53,7 +53,8 @@ const ALLOWED_COMMANDS = {
   'reset-gog': './setup reset gog-galaxy',
   'unmount-z': './setup unmount-z',
   'mount-z': './setup mount-z',
-  'suppress-warnings': './setup suppress-z-warnings'
+  'suppress-warnings': './setup suppress-z-warnings',
+  'diagnose-graphics': './setup diagnose-graphics'
 };
 
 /**

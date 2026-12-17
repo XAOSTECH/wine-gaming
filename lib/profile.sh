@@ -61,6 +61,18 @@ declare -A PROFILE_KNOBS=(
     [DXVK_NVAPI_DRS_NGX_DLSS_RR]="DLSS Ray Reconstruction override (on/off/default)"
     [DXVK_NVAPI_LOG_LEVEL]="dxvk-nvapi log verbosity (0=off, 1=info, 2=debug)"
 
+    # ── DirectX 12 / VKD3D ────────────────────────────────────────────────────
+    [DXVK_CONFIG]="DXVK runtime options passed to DXVK games (advanced)"
+    [VKD3D_CONFIG]="VKD3D-Proton runtime options (advanced)"
+    [VKD3D_DEBUG]="VKD3D-Proton debug level: none, err, warn, info or debug"
+    [PROTON_USE_NTSYNC]="Use Proton NTSync support where the kernel exposes it (1/0)"
+    [PROTON_FSR4_UPGRADE]="Allow supported GE-Proton FSR4 upgrade paths (1/0)"
+
+    # ── Vulkan / adaptive sync ────────────────────────────────────────────────
+    [MESA_VK_WSI_PRESENT_MODE]="Vulkan present mode: immediate, fifo, relaxed or mailbox"
+    [__GL_GSYNC_ALLOWED]="Allow NVIDIA G-Sync (1/0)"
+    [__GL_VRR_ALLOWED]="Allow NVIDIA VRR (1/0)"
+
     # ── Universal upscaling (game-agnostic alternative to DLSS) ───────────────
     [WINE_FULLSCREEN_FSR]="AMD FSR upscaling in fullscreen (1/0) — works for ANY game; closest to DLSS-DRS without game support"
     [WINE_FULLSCREEN_FSR_STRENGTH]="FSR sharpness 0–5 (lower = sharper)"
@@ -257,6 +269,71 @@ reset_profile() {
     fi
 }
 
+# Apply a curated, opt-in graphics preset.
+# Usage: apply_graphics_preset "dx12|nvidia|balanced" "app-key"
+apply_graphics_preset() {
+    local preset="${1:-}"
+    local app_key="${2:-default}"
+    local -a pairs=()
+
+    case "${preset,,}" in
+        dx12)
+            pairs+=(
+                "VKD3D_FRAME_RATE=0"
+                "VKD3D_CONFIG=dxr11"
+                "VKD3D_DEBUG=warn"
+                "DXVK_ENABLE_NVAPI=1"
+                "PROTON_ENABLE_NVAPI=1"
+                "PROTON_USE_NTSYNC=1"
+                "__GL_SHADER_DISK_CACHE=1"
+                "__GL_THREADED_OPTIMIZATION=1"
+                "WINEESYNC=1"
+                "WINEFSYNC=1"
+            )
+            ;;
+        nvidia)
+            pairs+=(
+                "DXVK_ENABLE_NVAPI=1"
+                "PROTON_ENABLE_NVAPI=1"
+                "PROTON_HIDE_NVIDIA_GPU=0"
+                "__GL_GSYNC_ALLOWED=1"
+                "__GL_VRR_ALLOWED=1"
+                "__GL_MaxFramesAllowed=1"
+                "__GL_SHADER_DISK_CACHE=1"
+                "__GL_THREADED_OPTIMIZATION=1"
+            )
+            ;;
+        balanced)
+            pairs+=(
+                "DXVK_FRAME_RATE=0"
+                "VKD3D_FRAME_RATE=0"
+                "VKD3D_DEBUG=warn"
+                "PROTON_USE_NTSYNC=1"
+                "__GL_SHADER_DISK_CACHE=1"
+                "__GL_THREADED_OPTIMIZATION=1"
+                "WINEESYNC=1"
+                "WINEFSYNC=1"
+            )
+            ;;
+        fsr4)
+            pairs+=(
+                "WINE_FULLSCREEN_FSR=1"
+                "WINE_FULLSCREEN_FSR_MODE=quality"
+                "WINE_FULLSCREEN_FSR_STRENGTH=2"
+                "PROTON_FSR4_UPGRADE=1"
+            )
+            ;;
+        *)
+            print_error "Unknown graphics preset: $preset"
+            print_info "Available presets: dx12, nvidia, balanced, fsr4"
+            return 1
+            ;;
+    esac
+
+    set_profile_value "$app_key" "${pairs[@]}"
+    print_success "Graphics preset '$preset' applied to $app_key"
+}
+
 # Interactive menu for the curated knob catalogue.
 # Usage: profile_menu [app-key]
 profile_menu() {
@@ -281,6 +358,10 @@ profile_menu() {
             # Shader / pipeline
             DXVK_ASYNC DXVK_FILTER_ANISOTROPY __GL_THREADED_OPTIMIZATION
             __GL_SHADER_DISK_CACHE __GL_SHADER_DISK_CACHE_SIZE __GL_SHADER_DISK_CACHE_PATH
+            DXVK_CONFIG VKD3D_CONFIG VKD3D_DEBUG
+            # Proton DirectX 12 / adaptive sync
+            PROTON_USE_NTSYNC PROTON_FSR4_UPGRADE MESA_VK_WSI_PRESENT_MODE
+            __GL_GSYNC_ALLOWED __GL_VRR_ALLOWED
             # NVAPI / DLSS / Reflex
             DXVK_ENABLE_NVAPI PROTON_ENABLE_NVAPI DXVK_NVAPI_ALLOW_OTHER_DRIVERS PROTON_HIDE_NVIDIA_GPU
             DXVK_NVAPI_DRS_NGX_DLSS_FG DXVK_NVAPI_DRS_NGX_DLSS_SR DXVK_NVAPI_DRS_NGX_DLSS_RR DXVK_NVAPI_LOG_LEVEL
@@ -377,6 +458,11 @@ profile_dispatch() {
             ;;
         edit) edit_profile "${1:-default}" ;;
         reset) reset_profile "${1:-default}" ;;
+        preset)
+            local preset="${1:-}"
+            local app="${2:-default}"
+            apply_graphics_preset "$preset" "$app"
+            ;;
         menu) profile_menu "${1:-default}" ;;
         help | -h | --help | "")
             cat <<'PROFILE_HELP'
@@ -389,11 +475,14 @@ wig profile — per-app launch profiles
   profile unset [app-key] KEY …      Remove keys
   profile edit  [app-key]            Open raw file in $EDITOR
   profile reset [app-key]            Delete the profile file
+  profile preset <preset> [app-key]  Apply dx12, nvidia, balanced or fsr4 settings
 
 EXAMPLES
   wig profile set DXVK_FRAME_RATE=60                  # global cap
   wig profile set ubisoft-connect DXVK_FRAME_RATE=120 # per-launcher override (inherited by all its games)
   wig profile set epic-games WINEDLLOVERRIDES=crashreportclient.exe=d
+  wig profile preset dx12 gog-galaxy
+  wig profile preset nvidia gog-galaxy
   wig profile menu epic-games
 
 Files: ~/.wine-gaming/profiles/<app-key>.conf  (default.conf is global)
