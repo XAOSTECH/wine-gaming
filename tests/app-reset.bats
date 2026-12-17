@@ -13,6 +13,9 @@ setup() {
     export BIN_DIR="$TEST_ROOT/bin"
     export APPS_DIR="$TEST_ROOT/apps"
     export BACKUP_DIR="$TEST_ROOT/backup"
+    UBISOFT_INSTALLER="$PROJECT_ROOT/installers/UbisoftConnectInstaller.exe"
+    UBISOFT_INSTALLER_CREATED=0
+    UBISOFT_INSTALLER_BACKUP=""
 
     mkdir -p \
         "$WINEPREFIX/pfx/dosdevices" \
@@ -22,6 +25,15 @@ setup() {
         "$BIN_DIR" \
         "$APPS_DIR" \
         "$BACKUP_DIR"
+
+    mkdir -p "$PROJECT_ROOT/installers"
+    if [ -f "$UBISOFT_INSTALLER" ]; then
+        UBISOFT_INSTALLER_BACKUP="$TEST_ROOT/UbisoftConnectInstaller.exe"
+        cp "$UBISOFT_INSTALLER" "$UBISOFT_INSTALLER_BACKUP"
+    else
+        UBISOFT_INSTALLER_CREATED=1
+        touch "$UBISOFT_INSTALLER"
+    fi
 
     source "$PROJECT_ROOT/lib/utils.sh"
     source "$PROJECT_ROOT/lib/config.sh"
@@ -36,6 +48,11 @@ setup() {
 }
 
 teardown() {
+    if [ "${UBISOFT_INSTALLER_CREATED:-0}" -eq 1 ]; then
+        rm -f "$UBISOFT_INSTALLER"
+    elif [ -n "${UBISOFT_INSTALLER_BACKUP:-}" ]; then
+        cp "$UBISOFT_INSTALLER_BACKUP" "$UBISOFT_INSTALLER"
+    fi
     rm -rf -- "$TEST_ROOT"
 }
 
@@ -111,10 +128,10 @@ teardown() {
 
     local ubisoft_dir="$WINEPREFIX/pfx/drive_c/Program Files (x86)/Ubisoft/Ubisoft Game Launcher"
     mkdir -p "$ubisoft_dir"
-    touch "$ubisoft_dir/UbisoftConnect.exe"
+    touch "$ubisoft_dir/upc.exe"
 
     run find_app_exe ubisoft-connect
 
     [ "$status" -eq 0 ]
-    [ "$output" = "$ubisoft_dir/UbisoftConnect.exe" ]
+    [ "$output" = "$ubisoft_dir/upc.exe" ]
 }
