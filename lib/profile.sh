@@ -351,6 +351,29 @@ apply_graphics_preset() {
     print_success "Graphics preset '$preset' applied to $app_key"
 }
 
+# Apply multiple compatible presets into one profile.
+# Usage: apply_graphics_presets "dx12 nvidia" "app-key"
+apply_graphics_presets() {
+    local preset_list="${1:-}"
+    local app_key="${2:-default}"
+    local preset
+
+    [ -n "$preset_list" ] || {
+        print_error "No graphics presets specified"
+        print_info "Available presets: dx12, nvidia, balanced, fsr4"
+        return 1
+    }
+
+    local applied=0
+    for preset in $preset_list; do
+        apply_graphics_preset "$preset" "$app_key" >/dev/null || return 1
+        ((applied += 1))
+    done
+
+    print_success "Graphics presets '$preset_list' applied to $app_key"
+    return 0
+}
+
 # Interactive menu for the curated knob catalogue.
 # Usage: profile_menu [app-key]
 profile_menu() {
@@ -476,9 +499,10 @@ profile_dispatch() {
         edit) edit_profile "${1:-default}" ;;
         reset) reset_profile "${1:-default}" ;;
         preset)
-            local preset="${1:-}"
-            local app="${2:-default}"
-            apply_graphics_preset "$preset" "$app"
+            local presets="$1"
+            shift || true
+            local app="${1:-default}"
+            apply_graphics_presets "$presets" "$app"
             ;;
         menu) profile_menu "${1:-default}" ;;
         help | -h | --help | "")
@@ -492,14 +516,14 @@ wig profile — per-app launch profiles
   profile unset [app-key] KEY …      Remove keys
   profile edit  [app-key]            Open raw file in $EDITOR
   profile reset [app-key]            Delete the profile file
-  profile preset <preset> [app-key]  Apply dx12, nvidia, balanced or fsr4 settings
+  profile preset <presets> [app-key] Apply one or more presets: dx12 nvidia balanced fsr4
 
 EXAMPLES
   wig profile set DXVK_FRAME_RATE=60                  # global cap
   wig profile set ubisoft-connect DXVK_FRAME_RATE=120 # per-launcher override (inherited by all its games)
   wig profile set epic-games WINEDLLOVERRIDES=crashreportclient.exe=d
-  wig profile preset dx12 gog-galaxy
-  wig profile preset nvidia gog-galaxy
+  wig profile preset dx12 nvidia gog-galaxy
+  wig profile preset balanced gog-galaxy
   wig profile menu epic-games
 
 Files: ~/.wine-gaming/profiles/<app-key>.conf  (default.conf is global)

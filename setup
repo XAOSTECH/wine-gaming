@@ -84,7 +84,7 @@ PROFILE MANAGEMENT (per-app Proton/DXVK tuning):
   profile unset [app] KEY …    Remove keys
   profile edit  [app-key]      Open raw profile file in $EDITOR
   profile reset [app-key]      Delete the profile file
-  profile preset <preset> [app] Apply dx12, nvidia, balanced or fsr4 graphics settings
+  profile preset <presets> [app] Apply dx12, nvidia, balanced or fsr4 graphics presets together
 
 ALIAS MANAGEMENT:
   install-aliases              Write wig-* aliases → ~/.bashrc (run once)

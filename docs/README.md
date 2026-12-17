@@ -332,8 +332,7 @@ See `init()` function for full library list.
 ### DirectX 12 and High-End Graphics
 GE-Proton includes DXVK and VKD3D-Proton for DirectX 11 and DirectX 12 workloads. wine-gaming creates one balanced default profile automatically, so normal launches do not require a graphics preset choice. Presets are advanced, per-launcher overrides:
 ```bash
-wig profile preset dx12 gog-galaxy
-wig profile preset nvidia gog-galaxy
+wig profile preset dx12 nvidia gog-galaxy
 wig profile preset balanced gog-galaxy
 wig profile preset fsr4 gog-galaxy
 

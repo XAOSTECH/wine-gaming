@@ -65,6 +65,23 @@ teardown() {
     [ "$status" -eq 1 ]
 }
 
+@test "DX12 and NVIDIA presets combine into one profile" {
+    apply_graphics_presets 'dx12 nvidia' gog-galaxy >/dev/null
+
+    local file="$PROFILE_DIR/gog-galaxy.conf"
+    grep -Fx 'VKD3D_FRAME_RATE=0' "$file"
+    grep -Fx 'PROTON_USE_NTSYNC=1' "$file"
+    grep -Fx 'DXVK_ENABLE_NVAPI=1' "$file"
+    grep -Fx '__GL_GSYNC_ALLOWED=1' "$file"
+    grep -Fx '__GL_VRR_ALLOWED=1' "$file"
+
+    load_profile gog-galaxy
+    [ "$VKD3D_FRAME_RATE" = "0" ]
+    [ "$PROTON_USE_NTSYNC" = "1" ]
+    [ "$DXVK_ENABLE_NVAPI" = "1" ]
+    [ "${__GL_GSYNC_ALLOWED:-}" = "1" ]
+}
+
 @test "init creates one balanced default graphics profile without overwriting it" {
     ensure_default_graphics_profile
 
