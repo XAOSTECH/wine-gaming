@@ -135,3 +135,41 @@ teardown() {
     [ "$status" -eq 0 ]
     [ "$output" = "$ubisoft_dir/upc.exe" ]
 }
+
+@test "quick --pfx removes prefix and restores launcher and prefix state" {
+    source "$PROJECT_ROOT/lib/config.sh"
+    source "$PROJECT_ROOT/lib/registry.sh"
+
+    mkdir -p "$WINEPREFIX/pfx/drive_c/users/steamuser/AppData/Local/GOG.com/Galaxy"
+    touch "$WINEPREFIX/pfx/drive_c/users/steamuser/AppData/Local/GOG.com/Galaxy/login.dat"
+    mkdir -p "$WINEPREFIX/pfx/dosdevices"
+    touch "$WINEPREFIX/pfx/.wg-drive-mappings"
+    touch "$WINEPREFIX/pfx/.wg-z-drive-mode"
+
+    kill_wine() {
+        return 0
+    }
+
+    init() {
+        mkdir -p "$WINEPREFIX/pfx/drive_c"
+        return 0
+    }
+
+    _install_with_fallback() {
+        mkdir -p "$WINEPREFIX/pfx/drive_c/Program Files (x86)/GOG Galaxy"
+        touch "$WINEPREFIX/pfx/drive_c/Program Files (x86)/GOG Galaxy/GalaxyClient.exe"
+        return 0
+    }
+
+    check_proton() {
+        return 0
+    }
+
+    run quick_setup --pfx
+
+    [ "$status" -eq 0 ]
+    [ -f "$WINEPREFIX/pfx/drive_c/Program Files (x86)/GOG Galaxy/GalaxyClient.exe" ]
+    [ -f "$WINEPREFIX/pfx/drive_c/users/steamuser/AppData/Local/GOG.com/Galaxy/login.dat" ]
+    [ -f "$WINEPREFIX/pfx/.wg-drive-mappings" ]
+    [ -f "$WINEPREFIX/pfx/.wg-z-drive-mode" ]
+}

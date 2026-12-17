@@ -567,6 +567,83 @@ full_setup() {
 
 # Quick setup: re-run dependencies non-destructively, install any missing launchers.
 quick_setup() {
+    local reset_prefix=0
+    local arg
+    for arg in "$@"; do
+        case "$arg" in
+            --pfx)
+                reset_prefix=1
+                ;;
+            *)
+                print_warning "Unknown quick setup option: $arg"
+                return 1
+                ;;
+        esac
+    done
+
+    if [ "$reset_prefix" -eq 1 ]; then
+        print_info "Running quick setup with prefix reset..."
+        check_proton || return 1
+
+        if declare -F kill_wine >/dev/null 2>&1; then
+            kill_wine >/dev/null 2>&1 || true
+        fi
+
+        local _had_data=0
+        local _had_prefix_state=0
+        if [ -d "$WINEPREFIX/pfx/drive_c" ]; then
+            print_info "Preserving launcher data..."
+            _stash_launcher_data && _had_data=1 || true
+            _stash_prefix_state && _had_prefix_state=1 || true
+        fi
+
+        rm -rf "$WINEPREFIX"
+        mkdir -p "$WINEPREFIX"
+        print_success "Wine prefix removed"
+
+        print_warning "Building a fresh Proton prefix..."
+        mkdir -p "$WINE_DIR/steam-root"
+        STEAM_COMPAT_DATA_PATH="$WINEPREFIX" \
+            STEAM_COMPAT_CLIENT_INSTALL_PATH="$WINE_DIR/steam-root" \
+            PROTON_LOG=0 \
+            "$PROTON_DIR/proton" run cmd.exe /c exit >/dev/null 2>&1 || true
+
+        WIG_BULK=1 init
+
+        if [ "$_had_prefix_state" -eq 1 ]; then
+            print_info "Restoring Wine drive and Z: state..."
+            _unstash_prefix_state || true
+        fi
+
+        local _succeeded=0 _failed=0 _failed_apps=""
+        print_info "Reinstalling registered launchers..."
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        local app_key
+        for app_key in "${!APP_REGISTRY[@]}"; do
+            parse_app_config "$app_key" || continue
+            print_info "Installing $app_key..."
+            if _install_with_fallback "$app_key"; then
+                _succeeded=$((_succeeded + 1))
+            else
+                _failed=$((_failed + 1))
+                _failed_apps="$_failed_apps\n  - $app_key"
+            fi
+        done
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        print_info "Quick Prefix Reset Summary: Successful=$_succeeded  Failed=$_failed"
+        [ "$_failed" -gt 0 ] && echo -e "  Failed apps:$_failed_apps"
+
+        if [ "$_had_data" -eq 1 ]; then
+            print_info "Restoring launcher sessions..."
+            _unstash_launcher_data || true
+        fi
+
+        ensure_default_graphics_profile
+        print_success "Quick prefix reset complete"
+        [ "$_failed" -eq 0 ]
+        return
+    fi
+
     print_info "Running quick setup..."
     ensure_default_graphics_profile
 

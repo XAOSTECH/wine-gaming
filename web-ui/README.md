@@ -33,6 +33,7 @@ Then open: **http://localhost:3000**
 - **Check Status** - List all launchers and install status
 - **Show Installers** - Display available installers in ./installers/
 - **Quick Setup** - Reinitialize dependencies + install missing apps
+- **Reset Wine Prefix** - Rebuild only the prefix and restore launcher/data state
 - **Full Setup** - Complete fresh install (purge + init + install all)
 - **Reset GOG Galaxy** - Reinstall GOG while preserving launcher login and data
 - **Launch [App]** - Start a launcher:

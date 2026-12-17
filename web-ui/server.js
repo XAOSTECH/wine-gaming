@@ -46,6 +46,7 @@ const ALLOWED_COMMANDS = {
   'list-installers': './setup list-installers',
   'install-all': './setup install-all',
   'quick': './setup quick',
+  'quick-pfx': './setup quick --pfx',
   'full': './setup full',
   'launch-epic': './setup launch epic-games',
   'launch-gog': './setup launch gog-galaxy',

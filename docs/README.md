@@ -100,6 +100,7 @@ wig list
 ./setup init                        # Initialise with dependencies
 ./setup full                        # Complete setup: purge + init + install-all
 ./setup quick                       # Quick: reinit deps + install remaining apps
+./setup quick --pfx                 # Rebuild only the Wine prefix; restore launcher/data state
 ./setup backup                      # Backup DLLs and packages
 ./setup restore                     # Restore from backup
 ./setup install-proton              # Install Proton-GE
@@ -134,6 +135,8 @@ Z: maps to the host root by default. Launchers and Proton/GOG desktop wrappers p
 `wig init` and `wig quick` are non-destructive: they keep the existing prefix and profiles.
 
 `wig full` purges the Wine prefix and Proton installation, but stashes launcher login/data directories and prefix-level drive/Z: state before purge. Profiles in `~/.config/wine-gaming/profiles` and user app registrations remain outside the prefix and are not replaced.
+
+`wig quick --pfx` removes only `$WINEPREFIX`, keeps the installed GE-Proton build, recreates the prefix and dependencies, reinstalls registered launchers, and restores launcher login/data plus custom drive/Z: state.
 
 ### Desktop Shortcuts
 ```bash

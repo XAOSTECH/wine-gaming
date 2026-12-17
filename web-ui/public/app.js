@@ -123,6 +123,7 @@ Available actions:
   • Check Status      → List installed launchers
   • Show Installers   → Find installers in ./installers/
   • Quick Setup       → Reinit + install missing
+  • Reset Wine Prefix → Rebuild prefix, preserve launcher data
   • Full Setup        → Fresh install (purge all)
   • Launch [App]      → Start launcher
   • Reset GOG Galaxy  → Reinstall GOG while preserving launcher data

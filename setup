@@ -34,7 +34,7 @@ WINE PREFIX MANAGEMENT:
   init [--reinstall]           Initialize Wine prefix with dependencies
   init --reinstall             Force reinstall Wine apt packages (fixes broken wine)
   full [--reinstall]           Complete setup: purge + init + install all
-  quick [--reinstall]          Reinit deps + install any missing launchers
+  quick [--pfx]                Reinit deps; --pfx removes only Wine prefix and restores launchers/state
   kill                         Kill all Wine/Proton/wineserver processes for this prefix
   backup-data                  Back up all launcher profile/login data (GOG, Epic, EA, Ubisoft…)
   restore-data [name]          Restore launcher data from a backup (default: most recent)
