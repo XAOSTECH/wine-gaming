@@ -3,10 +3,434 @@
     "repository": "wine-gaming",
     "current_branch": "main",
     "repo_url": "https://github.com/XAOSTECH/wine-gaming",
-    "generated": "2026-10-19T02:47:01Z",
+    "generated": "2026-12-25T18:25:01Z",
     "max_commits": 500
   },
   "commits": [
+    {
+      "sha": "4c8b4378173e55f6083781bb7556cc799a86540e",
+      "short": "4c8b437",
+      "parents": "collapsed:9dad33629cb049a853b821a7602f2ddaee030d75:aa52efd74ae2abdef58e27bff32f0b67e557058f",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-25T19:25:01+01:00",
+      "timestamp": 1798223101,
+      "subject": "chore(dc-init): load workflows,actions",
+      "refs": "HEAD -> main, origin/main"
+    },
+    {
+      "sha": "collapsed:9dad33629cb049a853b821a7602f2ddaee030d75:aa52efd74ae2abdef58e27bff32f0b67e557058f",
+      "short": "3",
+      "parents": "3ac6c2807af2adc33b78ca2adc92cdfa01593645",
+      "author": "",
+      "email": "",
+      "date": "2026-12-17T18:33:40Z",
+      "timestamp": 1797532420,
+      "subject": "3 commits",
+      "refs": "",
+      "collapsed": true,
+      "count": 3
+    },
+    {
+      "sha": "103fb06879ebbe070c8408f1d82ab772f2568112",
+      "short": "103fb06",
+      "parents": "3ac6c2807af2adc33b78ca2adc92cdfa01593645",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-17T15:08:34Z",
+      "timestamp": 1797520114,
+      "subject": "chore: humanise hard-wrapped comments and prose",
+      "refs": "origin/humanise/20261217-150834"
+    },
+    {
+      "sha": "e7859d4969c08322a4bfe57c804c070f1517dc0e",
+      "short": "e7859d4",
+      "parents": "e4f49fcb189d65c682a92c33274a59bb393825a2",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-17T12:45:23Z",
+      "timestamp": 1797511523,
+      "subject": "chore: humanise hard-wrapped comments and prose",
+      "refs": "tag: v0.1.3, tag: latest"
+    },
+    {
+      "sha": "841ae4200da9116b18fe23a4542f23efe61e37ab",
+      "short": "841ae42",
+      "parents": "e4f49fcb189d65c682a92c33274a59bb393825a2",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-17T12:45:23Z",
+      "timestamp": 1797511523,
+      "subject": "chore: humanise hard-wrapped comments and prose",
+      "refs": "origin/humanise/20261217-124523"
+    },
+    {
+      "sha": "e4f49fcb189d65c682a92c33274a59bb393825a2",
+      "short": "e4f49fc",
+      "parents": "acea0dca09b85ce8cc31611468cfa5e82fb53b9e",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-17T12:36:12Z",
+      "timestamp": 1797510972,
+      "subject": "fix(setup): add pfx reset and restore full behavior",
+      "refs": ""
+    },
+    {
+      "sha": "acea0dca09b85ce8cc31611468cfa5e82fb53b9e",
+      "short": "acea0dc",
+      "parents": "3ac6c2807af2adc33b78ca2adc92cdfa01593645",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-17T12:33:20Z",
+      "timestamp": 1797510800,
+      "subject": "test(setup): add pfx reset coverage",
+      "refs": ""
+    },
+    {
+      "sha": "3ac6c2807af2adc33b78ca2adc92cdfa01593645",
+      "short": "3ac6c28",
+      "parents": "f46b39eab5f7d0eb2e3b20aaeb634610dc4f0260",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-17T12:21:26Z",
+      "timestamp": 1797510086,
+      "subject": "feat(setup): add balanced default and preserve state",
+      "refs": ""
+    },
+    {
+      "sha": "f46b39eab5f7d0eb2e3b20aaeb634610dc4f0260",
+      "short": "f46b39e",
+      "parents": "333de88617d67b032f2452d1d3b8c8acce635421",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-17T12:18:55Z",
+      "timestamp": 1797509935,
+      "subject": "test(setup): cover default profile and prefix state",
+      "refs": ""
+    },
+    {
+      "sha": "333de88617d67b032f2452d1d3b8c8acce635421",
+      "short": "333de88",
+      "parents": "d929368a65c64f6918cf8d042f9e4eb037918a46",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-17T12:08:25Z",
+      "timestamp": 1797509305,
+      "subject": "chore(workflows): update source-resolved action dependencies",
+      "refs": ""
+    },
+    {
+      "sha": "0849b9cd369c71974b6c899a5192cf11f883e5b8",
+      "short": "0849b9c",
+      "parents": "d929368a65c64f6918cf8d042f9e4eb037918a46",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-17T12:08:25Z",
+      "timestamp": 1797509305,
+      "subject": "chore(workflows): update source-resolved action dependencies",
+      "refs": "origin/chore/update-actions-20261217-120825"
+    },
+    {
+      "sha": "d929368a65c64f6918cf8d042f9e4eb037918a46",
+      "short": "d929368",
+      "parents": "24d245afcb7b5b07fc58e9dd43c904db50692c22",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-17T13:07:24+01:00",
+      "timestamp": 1797509244,
+      "subject": "chore(dc-init): load workflows,actions",
+      "refs": ""
+    },
+    {
+      "sha": "24d245afcb7b5b07fc58e9dd43c904db50692c22",
+      "short": "24d245a",
+      "parents": "1715c41c85f22c87fe92c0e7033d90a60bdbb516",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-17T11:48:18Z",
+      "timestamp": 1797508098,
+      "subject": "feat(graphics): add DX12 and high-end presets",
+      "refs": ""
+    },
+    {
+      "sha": "1715c41c85f22c87fe92c0e7033d90a60bdbb516",
+      "short": "1715c41",
+      "parents": "1948ca4cc9b980a7595f677880ed656d802d5b4f",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-17T11:45:01Z",
+      "timestamp": 1797507901,
+      "subject": "fix(run_tests): stabilise checkout tests",
+      "refs": ""
+    },
+    {
+      "sha": "34ce3e433befd125440780f6ab8629b744e84a7f",
+      "short": "34ce3e4",
+      "parents": "1948ca4cc9b980a7595f677880ed656d802d5b4f",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-17T11:37:22Z",
+      "timestamp": 1797507442,
+      "subject": "chore: humanise hard-wrapped comments and prose chore: humanise hard-wrapped comments and prose",
+      "refs": "origin/humanise/20261217-113722"
+    },
+    {
+      "sha": "055b4d40c1741962c56eeab2276821913acb9b2a",
+      "short": "055b4d4",
+      "parents": "1948ca4cc9b980a7595f677880ed656d802d5b4f",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-17T11:34:01Z",
+      "timestamp": 1797507241,
+      "subject": "chore(workflows): update source-resolved action dependencies chore(workflows): update source-resolved action dependencies",
+      "refs": "origin/chore/update-actions-20261217-113401"
+    },
+    {
+      "sha": "14e769457082bb3748320a5ce3445715aaa4f42c",
+      "short": "14e7694",
+      "parents": "1948ca4cc9b980a7595f677880ed656d802d5b4f",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-15T22:22:11Z",
+      "timestamp": 1797373331,
+      "subject": "chore: humanise hard-wrapped comments and prose chore: humanise hard-wrapped comments and prose",
+      "refs": "origin/humanise/20261215-222211"
+    },
+    {
+      "sha": "1948ca4cc9b980a7595f677880ed656d802d5b4f",
+      "short": "1948ca4",
+      "parents": "collapsed:6a5702238b935fb7cda775cbdc54805c5ec0507c:d70a97a0ed98bcfa9d3e15181529118fc1749c93",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-15T14:22:39Z",
+      "timestamp": 1797344559,
+      "subject": "test(runtime): add local installer and mount coverage",
+      "refs": ""
+    },
+    {
+      "sha": "collapsed:6a5702238b935fb7cda775cbdc54805c5ec0507c:d70a97a0ed98bcfa9d3e15181529118fc1749c93",
+      "short": "9",
+      "parents": "152bcf306a1226ade6d74d71b6a9c5960358f567",
+      "author": "",
+      "email": "",
+      "date": "2026-12-15T13:52:39Z",
+      "timestamp": 1797342759,
+      "subject": "9 commits",
+      "refs": "",
+      "collapsed": true,
+      "count": 9
+    },
+    {
+      "sha": "8a6733aa450b63af3a578c2142944715e284f239",
+      "short": "8a6733a",
+      "parents": "152bcf306a1226ade6d74d71b6a9c5960358f567",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-14T19:46:51Z",
+      "timestamp": 1797277611,
+      "subject": "fix(lint): apply ShellCheck and shfmt remediation",
+      "refs": "origin/fix/auto-remediate-20261214-194648"
+    },
+    {
+      "sha": "152bcf306a1226ade6d74d71b6a9c5960358f567",
+      "short": "152bcf3",
+      "parents": "collapsed:79538b443aa3b3e089994c5e6039199f5f8df053:cee6f22c14c3ec9a62ee1545a76efd3a6db4917c",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-14T19:45:32Z",
+      "timestamp": 1797277532,
+      "subject": "fix(config): restore canonical launcher keys",
+      "refs": ""
+    },
+    {
+      "sha": "collapsed:79538b443aa3b3e089994c5e6039199f5f8df053:cee6f22c14c3ec9a62ee1545a76efd3a6db4917c",
+      "short": "4",
+      "parents": "eb5b1aea637021fb302b36e61ca55738a69027cc",
+      "author": "",
+      "email": "",
+      "date": "2026-12-14T13:32:25+01:00",
+      "timestamp": 1797251545,
+      "subject": "4 commits",
+      "refs": "",
+      "collapsed": true,
+      "count": 4
+    },
+    {
+      "sha": "ec38f0c1ebed9d482ab0a77f822ef171c2d920b0",
+      "short": "ec38f0c",
+      "parents": "eb5b1aea637021fb302b36e61ca55738a69027cc",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-10T15:18:18Z",
+      "timestamp": 1796915898,
+      "subject": "fix(security): apply ShellCheck, shfmt and CodeQL remediation",
+      "refs": "origin/fix/auto-remediate-20261210-151817"
+    },
+    {
+      "sha": "077eb38eafc6ede710886341cbc9a5b0ec734748",
+      "short": "077eb38",
+      "parents": "7b22d694f45fa44da287259137b802e32a776310",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-10T13:51:48Z",
+      "timestamp": 1796910708,
+      "subject": "fix(security): apply ShellCheck, shfmt and CodeQL remediation",
+      "refs": "origin/fix/auto-remediate-20261210-135148"
+    },
+    {
+      "sha": "b1e0b4d7da08aeb22c604d91898304e429eae586",
+      "short": "b1e0b4d",
+      "parents": "dfcf119bc1918fc59e78ae64ac4087075f36bf41",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-09T00:01:28Z",
+      "timestamp": 1796774488,
+      "subject": "chore(workflows): update source-resolved action dependencies",
+      "refs": "origin/chore/update-actions-20261209-000128"
+    },
+    {
+      "sha": "d16585452810338b6e1929ad573135a1cbc20b7e",
+      "short": "d165854",
+      "parents": "00599dea53b22ad3bc9ebff41f28ab6f297629ef",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-08T23:36:19Z",
+      "timestamp": 1796772979,
+      "subject": "chore(workflows): update source-resolved action dependencies",
+      "refs": "origin/chore/update-actions-20261208-233619"
+    },
+    {
+      "sha": "821fc2f5cbdaaceeb4ebe228851a7b00adbf3e36",
+      "short": "821fc2f",
+      "parents": "ea4b60d43e0525f81591fe54468af3f5f201358c",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-08T18:22:28Z",
+      "timestamp": 1796754148,
+      "subject": "fix(security): apply ShellCheck, shfmt and CodeQL remediation",
+      "refs": "origin/fix/auto-remediate-20261208-182228"
+    },
+    {
+      "sha": "eb5b1aea637021fb302b36e61ca55738a69027cc",
+      "short": "eb5b1ae",
+      "parents": "429a3a69ec450d34bf5589d4f292f847ab2bf252",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-08T19:16:40+01:00",
+      "timestamp": 1796753800,
+      "subject": "chore(dc-init): load workflows,actions,docs",
+      "refs": ""
+    },
+    {
+      "sha": "7b22d694f45fa44da287259137b802e32a776310",
+      "short": "7b22d69",
+      "parents": "429a3a69ec450d34bf5589d4f292f847ab2bf252",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-08T19:16:40+01:00",
+      "timestamp": 1796753800,
+      "subject": "chore(dc-init): load workflows,actions,docs",
+      "refs": ""
+    },
+    {
+      "sha": "dfcf119bc1918fc59e78ae64ac4087075f36bf41",
+      "short": "dfcf119",
+      "parents": "429a3a69ec450d34bf5589d4f292f847ab2bf252",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-08T19:16:40+01:00",
+      "timestamp": 1796753800,
+      "subject": "chore(dc-init): load workflows,actions,docs",
+      "refs": ""
+    },
+    {
+      "sha": "00599dea53b22ad3bc9ebff41f28ab6f297629ef",
+      "short": "00599de",
+      "parents": "429a3a69ec450d34bf5589d4f292f847ab2bf252",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-08T19:16:40+01:00",
+      "timestamp": 1796753800,
+      "subject": "chore(dc-init): load workflows,actions,docs",
+      "refs": ""
+    },
+    {
+      "sha": "ea4b60d43e0525f81591fe54468af3f5f201358c",
+      "short": "ea4b60d",
+      "parents": "429a3a69ec450d34bf5589d4f292f847ab2bf252",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-08T19:16:40+01:00",
+      "timestamp": 1796753800,
+      "subject": "chore(dc-init): load workflows,actions,docs",
+      "refs": ""
+    },
+    {
+      "sha": "c1ae6e41f607ef1a9d6002c838bb6ca0a9b128e4",
+      "short": "c1ae6e4",
+      "parents": "429a3a69ec450d34bf5589d4f292f847ab2bf252",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-12-08T15:14:16Z",
+      "timestamp": 1796742856,
+      "subject": "fix(security): apply automated ShellCheck and CodeQL remediation",
+      "refs": "origin/fix/auto-remediate-20261208-151416"
+    },
+    {
+      "sha": "429a3a69ec450d34bf5589d4f292f847ab2bf252",
+      "short": "429a3a6",
+      "parents": "b6419af9cdf5e943705346bb965cf80c4372ea7e",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-12-06T08:40:03Z",
+      "timestamp": 1796546403,
+      "subject": "feat(installer): add fl studio registry and url fallback",
+      "refs": ""
+    },
+    {
+      "sha": "b6419af9cdf5e943705346bb965cf80c4372ea7e",
+      "short": "b6419af",
+      "parents": "404ef0e542b573d76c8f1d1c9f041afe451a4933",
+      "author": "xaoscience",
+      "email": "69734795+xaoscience@users.noreply.github.com",
+      "date": "2026-11-08T06:07:58+01:00",
+      "timestamp": 1794114478,
+      "subject": "chore(dc-init): update workflows,actions",
+      "refs": ""
+    },
+    {
+      "sha": "404ef0e542b573d76c8f1d1c9f041afe451a4933",
+      "short": "404ef0e",
+      "parents": "dd058d46c778392dff5f1ca4ea458ce4efc1ffac d9990cd360d15f7e2497ec210a9079f57736ddb4",
+      "author": "github-actions[bot]",
+      "email": "41898282+github-actions[bot]@users.noreply.github.com",
+      "date": "2026-11-01T03:55:48Z",
+      "timestamp": 1793505348,
+      "subject": "Merge pull request #6 from XAOSTECH/anglicise/20261101-035528",
+      "refs": ""
+    },
+    {
+      "sha": "d9990cd360d15f7e2497ec210a9079f57736ddb4",
+      "short": "d9990cd",
+      "parents": "dd058d46c778392dff5f1ca4ea458ce4efc1ffac",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-11-01T03:55:28Z",
+      "timestamp": 1793505328,
+      "subject": "chore: convert American spellings to British English",
+      "refs": ""
+    },
+    {
+      "sha": "dd058d46c778392dff5f1ca4ea458ce4efc1ffac",
+      "short": "dd058d4",
+      "parents": "2e3c015e1328415b28ddb412dcf7e428fea00a2c",
+      "author": "xaos-bot",
+      "email": "262248812+xaos-bot@users.noreply.github.com",
+      "date": "2026-10-19T02:47:35Z",
+      "timestamp": 1792378055,
+      "subject": "chore: update git tree visualisation",
+      "refs": ""
+    },
     {
       "sha": "2e3c015e1328415b28ddb412dcf7e428fea00a2c",
       "short": "2e3c015",
@@ -16,7 +440,7 @@
       "date": "2026-10-19T02:47:01Z",
       "timestamp": 1792378021,
       "subject": "chore: update CHANGELOG for v0.1.2",
-      "refs": "HEAD -> main, tag: v0.1.2, tag: latest, origin/main"
+      "refs": "tag: v0.1.2"
     },
     {
       "sha": "270f2082c94db1fdce9db261c384e38d38a760fb",
@@ -38,64 +462,7 @@
       "date": "2026-10-15T07:49:13Z",
       "timestamp": 1792050553,
       "subject": "chore: humanise hard-wrapped comments and prose",
-      "refs": "origin/humanise/20261015-074913"
-    },
-    {
-      "sha": "aeb96010a8c3ea0b94c1554bc2cc6836fe1abea7",
-      "short": "aeb9601",
-      "parents": "c245138575902e5086f8df82f49e3201ea93de59",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-10-14T04:19:56+02:00",
-      "timestamp": 1791944396,
-      "subject": "chore(dc-init): update workflows,actions",
-      "refs": "origin/tmp/preserve-20261013T234625Z"
-    },
-    {
-      "sha": "c245138575902e5086f8df82f49e3201ea93de59",
-      "short": "c245138",
-      "parents": "991c070156ea0fcbbbdfcf43c00eeb02cec0a726 c19c117f7c0e2b11f911ebf1e8e6abe8234dca16",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-10-14T04:19:56+02:00",
-      "timestamp": 1791944396,
-      "subject": "Merge pull request #4 from XAOSTECH/anglicise/20261001-034419",
       "refs": ""
-    },
-    {
-      "sha": "991c070156ea0fcbbbdfcf43c00eeb02cec0a726",
-      "short": "991c070",
-      "parents": "collapsed:8b221520dca0da540cc838765f77d3484093428c:529b0610f519849d888999398630e9a8c859799e",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-10-14T04:19:56+02:00",
-      "timestamp": 1791944396,
-      "subject": "chore: update git tree visualisation",
-      "refs": ""
-    },
-    {
-      "sha": "c19c117f7c0e2b11f911ebf1e8e6abe8234dca16",
-      "short": "c19c117",
-      "parents": "991c070156ea0fcbbbdfcf43c00eeb02cec0a726",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-10-14T04:19:56+02:00",
-      "timestamp": 1791944396,
-      "subject": "chore: convert American spellings to British English",
-      "refs": ""
-    },
-    {
-      "sha": "collapsed:8b221520dca0da540cc838765f77d3484093428c:529b0610f519849d888999398630e9a8c859799e",
-      "short": "5",
-      "parents": "a4db50d71fe68739284043ae18525824e5777578",
-      "author": "",
-      "email": "",
-      "date": "2026-10-14T04:19:56+02:00",
-      "timestamp": 1791944396,
-      "subject": "5 commits",
-      "refs": "",
-      "collapsed": true,
-      "count": 5
     },
     {
       "sha": "d39f28406581d5b407b2600c2ca2806e5c5d06fe",
@@ -109,17 +476,6 @@
       "refs": "tag: v0.1.1"
     },
     {
-      "sha": "a4db50d71fe68739284043ae18525824e5777578",
-      "short": "a4db50d",
-      "parents": "collapsed:5d37bb344debb81f3c8dcfac5b5711a1494016a3:7c1d7f4b69a6ee653f261d4dbcf043cf6ed9d59f",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-10-14T04:19:55+02:00",
-      "timestamp": 1791944395,
-      "subject": "feat(launch): --verbose flag for live output; fix(apps): comprehensive EOS stubs from DLL export table",
-      "refs": ""
-    },
-    {
       "sha": "19763755ddd6412fcbdcfe1261b7cb4347120729",
       "short": "1976375",
       "parents": "496a28f8d025d668960551ab900ca70d405e3155",
@@ -129,65 +485,6 @@
       "timestamp": 1791944395,
       "subject": "fix(prefix,shortcuts,setup): skip installed winetricks verbs; install-shortcut all --reinstall",
       "refs": ""
-    },
-    {
-      "sha": "collapsed:5d37bb344debb81f3c8dcfac5b5711a1494016a3:7c1d7f4b69a6ee653f261d4dbcf043cf6ed9d59f",
-      "short": "13",
-      "parents": "ed8baafcb69af1b1174394d58dd4c0663aa7620b",
-      "author": "",
-      "email": "",
-      "date": "2026-10-14T04:19:55+02:00",
-      "timestamp": 1791944395,
-      "subject": "13 commits",
-      "refs": "",
-      "collapsed": true,
-      "count": 13
-    },
-    {
-      "sha": "ed8baafcb69af1b1174394d58dd4c0663aa7620b",
-      "short": "ed8baaf",
-      "parents": "a323ee4896e6f0e99e528d278f651424304f335a ec648db3e5f2e1065852ea76396c3372dd9681a5",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-10-14T04:19:55+02:00",
-      "timestamp": 1791944395,
-      "subject": "Merge pull request #3 from XAOSTECH/humanise/20260915-080739",
-      "refs": ""
-    },
-    {
-      "sha": "a323ee4896e6f0e99e528d278f651424304f335a",
-      "short": "a323ee4",
-      "parents": "collapsed:2822272ff40afdda5dc09a799bd24887f3074098:d67ba13b4cd097a2534a46545e3577f59c57ea1a",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-10-14T04:19:55+02:00",
-      "timestamp": 1791944395,
-      "subject": "fix(apps,prefix): suppress EOS update loop; re-apply registry on quick",
-      "refs": ""
-    },
-    {
-      "sha": "ec648db3e5f2e1065852ea76396c3372dd9681a5",
-      "short": "ec648db",
-      "parents": "a323ee4896e6f0e99e528d278f651424304f335a",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-10-14T04:19:55+02:00",
-      "timestamp": 1791944395,
-      "subject": "chore: humanise hard-wrapped comments and prose",
-      "refs": ""
-    },
-    {
-      "sha": "collapsed:2822272ff40afdda5dc09a799bd24887f3074098:d67ba13b4cd097a2534a46545e3577f59c57ea1a",
-      "short": "4",
-      "parents": "d39f28406581d5b407b2600c2ca2806e5c5d06fe",
-      "author": "",
-      "email": "",
-      "date": "2026-10-14T04:19:55+02:00",
-      "timestamp": 1791944395,
-      "subject": "4 commits",
-      "refs": "",
-      "collapsed": true,
-      "count": 4
     },
     {
       "sha": "ff86553ceff50f3e23a8b954bf1eedc2a25722b3",
@@ -287,109 +584,6 @@
       "email": "",
       "date": "2026-10-14T01:46:25+02:00",
       "timestamp": 1791935185,
-      "subject": "6 commits",
-      "refs": "",
-      "collapsed": true,
-      "count": 6
-    },
-    {
-      "sha": "20757139df4c90194b8d2e572afd2fddd680db0d",
-      "short": "2075713",
-      "parents": "cbde6b142e711479893da74e2bfb09c7c9a8d554",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-10-14T00:02:46+02:00",
-      "timestamp": 1791928966,
-      "subject": "chore(dc-init): update workflows,actions",
-      "refs": "tag: backup/tmp/preserve-20261013T234625Z-pre-override-20261014T022004Z, tag: backup/main-pre-override-20261013T234634Z"
-    },
-    {
-      "sha": "cbde6b142e711479893da74e2bfb09c7c9a8d554",
-      "short": "cbde6b1",
-      "parents": "a5a38eaac3998345af58878581c2b5ea04e6de01 3258f5ae4477c98efe9aaed25340187dd823c335",
-      "author": "github-actions[bot]",
-      "email": "41898282+github-actions[bot]@users.noreply.github.com",
-      "date": "2026-10-01T03:44:43Z",
-      "timestamp": 1790826283,
-      "subject": "Merge pull request #4 from XAOSTECH/anglicise/20261001-034419",
-      "refs": ""
-    },
-    {
-      "sha": "3258f5ae4477c98efe9aaed25340187dd823c335",
-      "short": "3258f5a",
-      "parents": "a5a38eaac3998345af58878581c2b5ea04e6de01",
-      "author": "xaos-bot",
-      "email": "262248812+xaos-bot@users.noreply.github.com",
-      "date": "2026-10-01T03:44:19Z",
-      "timestamp": 1790826259,
-      "subject": "chore: convert American spellings to British English",
-      "refs": ""
-    },
-    {
-      "sha": "a5a38eaac3998345af58878581c2b5ea04e6de01",
-      "short": "a5a38ea",
-      "parents": "collapsed:c34395f3ab35c03d65609368e7463764312886c4:ca79f535925e4f0d68925454c7e42963a29ccd9e",
-      "author": "xaos-bot",
-      "email": "262248812+xaos-bot@users.noreply.github.com",
-      "date": "2026-09-21T02:48:51Z",
-      "timestamp": 1789958931,
-      "subject": "chore: update git tree visualisation",
-      "refs": ""
-    },
-    {
-      "sha": "collapsed:c34395f3ab35c03d65609368e7463764312886c4:ca79f535925e4f0d68925454c7e42963a29ccd9e",
-      "short": "19",
-      "parents": "b2583301e080633a4de3703ff90922ee807327d6",
-      "author": "",
-      "email": "",
-      "date": "2026-09-20T15:29:23Z",
-      "timestamp": 1789918163,
-      "subject": "19 commits",
-      "refs": "",
-      "collapsed": true,
-      "count": 19
-    },
-    {
-      "sha": "b2583301e080633a4de3703ff90922ee807327d6",
-      "short": "b258330",
-      "parents": "b79cb6a670c52093b2cc2bdfecdaf356e485c3ee 3aa54130d64658c82517cae691b8e784d43d1439",
-      "author": "github-actions[bot]",
-      "email": "41898282+github-actions[bot]@users.noreply.github.com",
-      "date": "2026-09-15T08:08:01Z",
-      "timestamp": 1789459681,
-      "subject": "Merge pull request #3 from XAOSTECH/humanise/20260915-080739",
-      "refs": ""
-    },
-    {
-      "sha": "3aa54130d64658c82517cae691b8e784d43d1439",
-      "short": "3aa5413",
-      "parents": "b79cb6a670c52093b2cc2bdfecdaf356e485c3ee",
-      "author": "xaos-bot",
-      "email": "262248812+xaos-bot@users.noreply.github.com",
-      "date": "2026-09-15T08:07:39Z",
-      "timestamp": 1789459659,
-      "subject": "chore: humanise hard-wrapped comments and prose",
-      "refs": ""
-    },
-    {
-      "sha": "b79cb6a670c52093b2cc2bdfecdaf356e485c3ee",
-      "short": "b79cb6a",
-      "parents": "collapsed:75dc42b651100509c6809a9744d98133aa502960:a14063e6d29e34bae575a42abf936e45c019d0cf",
-      "author": "xaoscience",
-      "email": "69734795+xaoscience@users.noreply.github.com",
-      "date": "2026-09-06T15:50:04Z",
-      "timestamp": 1788709804,
-      "subject": "fix(apps,prefix): suppress EOS update loop; re-apply registry on quick",
-      "refs": ""
-    },
-    {
-      "sha": "collapsed:75dc42b651100509c6809a9744d98133aa502960:a14063e6d29e34bae575a42abf936e45c019d0cf",
-      "short": "6",
-      "parents": "496a28f8d025d668960551ab900ca70d405e3155",
-      "author": "",
-      "email": "",
-      "date": "2026-09-06T15:49:56Z",
-      "timestamp": 1788709796,
       "subject": "6 commits",
       "refs": "",
       "collapsed": true,
@@ -549,7 +743,7 @@
   ],
   "branches": [
     {
-      "name": "2e3c015e1328415b28ddb412dcf7e428fea00a2c chore: update CHANGELOG for v0.1.2",
+      "name": "4c8b4378173e55f6083781bb7556cc799a86540e chore(dc-init): load workflows,actions",
       "sha": "*",
       "current": false,
       "merged": false
@@ -561,16 +755,8 @@
       "sha": "4854ca978c51879d8b16481359344c3754590c0b"
     },
     {
-      "name": "backup/main-pre-override-20261013T234634Z",
-      "sha": "20757139df4c90194b8d2e572afd2fddd680db0d"
-    },
-    {
-      "name": "backup/tmp/preserve-20261013T234625Z-pre-override-20261014T022004Z",
-      "sha": "20757139df4c90194b8d2e572afd2fddd680db0d"
-    },
-    {
       "name": "latest",
-      "sha": "a9f93e7db69382cfcbc0c7d0b0e406663c653292"
+      "sha": "444462995c320fea86e103621e2191f434f27499"
     },
     {
       "name": "v0.1.1",
@@ -579,6 +765,10 @@
     {
       "name": "v0.1.2",
       "sha": "753b5a6a8214a764aa44ff1a920014fa19aa317b"
+    },
+    {
+      "name": "v0.1.3",
+      "sha": "b901ac71a5882d4efaadf301bafcda3dd04d7397"
     }
   ]
 }
